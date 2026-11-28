@@ -448,12 +448,15 @@ export function RecipeForm({ recipe, groupId, books, tags, initialBookId, scan }
       </div>
 
       {/* ---------------- Save ----------------
-          One slim bar that stays at the bottom of the screen. Messages go INSIDE
-          the same row (never an extra box), so the bar never grows:
-          "2 fields to fix" (moves to the first one) / an error / a duplicate. */}
-      <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-surface/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div className="flex shrink-0 gap-2">
+          A floating pill at the bottom of the screen (28.11, Blumi: a full-width
+          bar was too wide and didn't fit the site): only as wide as what it holds,
+          on the start side like the page title, with the same soft shadow as
+          the photos. Messages go INSIDE it (never an extra box), so it never
+          grows taller: "2 fields to fix" (moves to the first one) / an error /
+          a duplicate. */}
+      <div className="pointer-events-none sticky bottom-5 z-10 flex">
+        <div className="pointer-events-auto flex max-w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-[28px] border border-line bg-surface/95 p-1.5 shadow-[0_14px_30px_-20px_rgb(29_28_26_/_0.4)] backdrop-blur">
+          <div className="flex shrink-0 gap-1.5">
             <Button type="submit" size="sm" block={false} disabled={pending || leaving || uploading}>
               {pending || leaving ? t.common.saving : uploading ? t.images.uploadingShort : t.recipeForm.save}
             </Button>
@@ -467,7 +470,7 @@ export function RecipeForm({ recipe, groupId, books, tags, initialBookId, scan }
               </LinkButton>
             )}
           </div>
-          <div className="min-w-0 flex-1 text-sm leading-snug" aria-live="polite">
+          <div className="min-w-0 pe-3.5 text-sm leading-snug empty:hidden" aria-live="polite">
             {duplicate ? (
               <p role="alert" className="text-notice">
                 {fmt(t.scanReview.duplicate, { title: duplicate.title })}{" "}

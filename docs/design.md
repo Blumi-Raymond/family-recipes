@@ -96,9 +96,13 @@ All in `components/ui.tsx` unless noted. Build screens from these.
 - Recipe form (28.11, Blumi: two columns are not practical for filling in): ONE column in the order she fills it in —
   details, source, amount and time, ingredients, method, notes, labels, photos. The new/edit pages keep it (and their
   title) at `max-w-3xl`, in the middle. Short fields sit side by side (`@xl`: yield + servings, the three times).
-- Save bar of a form: one slim sticky row at the bottom (`py-2.5`, small buttons). Messages go in the SAME row, never as
-  an extra box: "2 fields to fix" (a button that moves to the first one), a save error, or the duplicate warning (amber,
-  with its two links). The bar never grows taller because of a message.
+- Save bar of a form: a floating pill (`rounded-[28px]`, thin line, `bg-surface/95`, the photos' soft shadow) stuck
+  `bottom-5`, on the start side, only as wide as its content: small buttons, then the message in the SAME pill, never as
+  an extra box — "2 fields to fix" (a button that moves to the first one), a save error, or the duplicate warning (amber,
+  with its two links). Its height doesn't change because of a message (54px).
+- Text direction of fields: content fields use `dir="auto"` (follows what is typed). `Field` / `Input` / `TextArea`
+  turn an EMPTY `dir="auto"` field into the page's direction, so a placeholder never jumps to the wrong side. Numbers,
+  email and password are `dir="ltr"` + `text-right` in Hebrew.
 - Automatic scan (review screen, above the free path): a soft `bg-brand-tint` card with the button, "left today: N",
   and a seconds counter inside the button while it waits. Shown only to someone allowed to scan; without a key, one
   quiet `CheckNote tone="info"` line instead.

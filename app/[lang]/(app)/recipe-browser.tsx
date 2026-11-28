@@ -107,7 +107,8 @@ export function RecipeBrowser({
               }
             }}
             placeholder={t.list.searchPlaceholder}
-            dir="auto"
+            // Empty: the page's direction (dir="auto" on an empty field = left to right)
+            dir={q ? "auto" : undefined}
             className={
               "h-12 w-full rounded-full border border-line bg-surface/80 ps-11 pe-5 text-[15px] text-ink " +
               "placeholder:text-ink-faint outline-none transition-colors focus:border-brand focus:ring-1 focus:ring-brand"

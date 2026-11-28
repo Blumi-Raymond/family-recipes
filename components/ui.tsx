@@ -62,6 +62,14 @@ export function LinkButton({
 // ---------------------------------------------------------------------
 // Text field: label + input (+ optional hint)
 // ---------------------------------------------------------------------
+
+// dir="auto" follows what is typed (a Hebrew title in the English site reads
+// right to left). But an EMPTY field with dir="auto" counts as left to right,
+// so its placeholder jumped to the left in Hebrew. Empty -> the page's direction.
+function textDir(dir: string | undefined, value: unknown): string | undefined {
+  if (dir !== "auto") return dir;
+  return value === "" ? undefined : "auto";
+}
 const inputLook =
   "rounded-field border bg-surface px-3.5 text-[15px] text-ink placeholder:text-ink-faint " +
   "transition-colors outline-none focus:border-brand focus:ring-1 focus:ring-brand " +
@@ -100,7 +108,7 @@ type FieldProps = ComponentProps<"input"> & {
   error?: string; // shown instead of the hint, in red
 };
 
-export function Field({ label, hint, invalid, error, id, className = "", ...props }: FieldProps) {
+export function Field({ label, hint, invalid, error, id, className = "", dir, ...props }: FieldProps) {
   const note = error ?? hint;
   const bad = invalid || Boolean(error);
   return (
@@ -111,6 +119,7 @@ export function Field({ label, hint, invalid, error, id, className = "", ...prop
         aria-invalid={bad || undefined}
         aria-describedby={note && id ? `${id}-hint` : undefined}
         className={`h-12 ${inputLook} ${bad ? "border-danger" : "border-line"} ${className}`}
+        dir={textDir(dir, props.value)}
         {...props}
       />
       {note && (
@@ -127,11 +136,13 @@ export function Field({ label, hint, invalid, error, id, className = "", ...prop
 export function Input({
   invalid,
   className = "",
+  dir,
   ...props
 }: ComponentProps<"input"> & { invalid?: boolean }) {
   return (
     <input
       aria-invalid={invalid || undefined}
+      dir={textDir(dir, props.value)}
       className={`h-11 min-w-0 ${inputLook} ${invalid ? "border-danger" : "border-line"} ${className}`}
       {...props}
     />
@@ -147,6 +158,7 @@ export function TextArea({
   id,
   className = "",
   rows = 3,
+  dir,
   ...props
 }: ComponentProps<"textarea"> & { label?: string; hint?: string; invalid?: boolean; error?: string }) {
   const note = error ?? hint;
@@ -160,6 +172,7 @@ export function TextArea({
         aria-invalid={bad || undefined}
         aria-describedby={note && id ? `${id}-hint` : undefined}
         className={`py-3 leading-relaxed ${inputLook} ${bad ? "border-danger" : "border-line"} ${className}`}
+        dir={textDir(dir, props.value)}
         {...props}
       />
       {note && (
