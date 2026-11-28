@@ -12,12 +12,13 @@ export function FormSkeleton() {
   );
 }
 
-export function CardsSkeleton() {
+// Same shape as the cards: recipes 4:5, book covers 3:4
+export function CardsSkeleton({ shape = "recipe" }: { shape?: "recipe" | "book" }) {
   return (
-    <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4" aria-hidden="true">
+    <div className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-4" aria-hidden="true">
       {Array.from({ length: 8 }, (_, i) => (
-        <div key={i} className="flex flex-col gap-2">
-          <div className="aspect-[4/3] animate-pulse rounded-2xl bg-brand-tint" />
+        <div key={i} className="flex flex-col gap-3">
+          <div className={`${shape === "book" ? "aspect-[3/4]" : "aspect-[4/5]"} animate-pulse rounded-photo bg-brand-tint`} />
           <div className="h-4 w-3/4 animate-pulse rounded bg-brand-tint" />
         </div>
       ))}

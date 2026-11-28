@@ -81,42 +81,70 @@ export function ScanForm({ groupId, books, initialBookId }: Props) {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex max-w-3xl flex-col gap-7">
-      <div className="max-w-[380px]">
-        <Select
-          id="scan-book"
-          label={t.scan.book}
-          value={bookId}
-          onChange={(e) => setBookId(e.target.value)}
-        >
-          <option value="">{t.scan.noBook}</option>
-          {books.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.title}
-            </option>
+    // Wide: the steps on the start side, "how it works" beside them. Narrow: one column.
+    <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
+      <form onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-10">
+        <Step n={1}>
+          <div className="max-w-[420px]">
+            <Select id="scan-book" label={t.scan.book} value={bookId} onChange={(e) => setBookId(e.target.value)}>
+              <option value="">{t.scan.noBook}</option>
+              {books.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.title}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </Step>
+
+        <Step n={2}>
+          <PagePicker
+            groupId={groupId}
+            pages={pages}
+            setPages={setPages}
+            max={MAX_SCAN_PAGES}
+            onBusyChange={onBusyChange}
+            label={t.scan.pages}
+            hint={fmt(t.scan.pagesHint, { max: MAX_SCAN_PAGES })}
+            invalid={showMissing}
+          />
+          {showMissing && <Alert>{t.scan.needPage}</Alert>}
+        </Step>
+
+        {error && <Alert>{error}</Alert>}
+
+        <div className="flex ps-12">
+          <Button type="submit" block={false} className="min-w-48" disabled={uploading || pending || leaving}>
+            {pending || leaving ? t.scan.continuing : t.scan.continue}
+          </Button>
+        </div>
+      </form>
+
+      <aside className="flex flex-col gap-6 rounded-photo border border-line bg-surface/60 p-7 lg:sticky lg:top-8">
+        <h2 className="font-serif text-[24px] font-normal">{t.scan.howTitle}</h2>
+        <ol className="flex flex-col gap-5">
+          {[t.scan.how1, t.scan.how2, t.scan.how3].map((text, i) => (
+            <li key={i} className="flex gap-4">
+              <span aria-hidden="true" className="w-5 shrink-0 font-serif text-[24px] leading-[1.1] text-gold">
+                {i + 1}
+              </span>
+              <p className="text-[15px] leading-relaxed text-ink-soft">{text}</p>
+            </li>
           ))}
-        </Select>
-      </div>
+        </ol>
+      </aside>
+    </div>
+  );
+}
 
-      <PagePicker
-        groupId={groupId}
-        pages={pages}
-        setPages={setPages}
-        max={MAX_SCAN_PAGES}
-        onBusyChange={onBusyChange}
-        label={t.scan.pages}
-        hint={fmt(t.scan.pagesHint, { max: MAX_SCAN_PAGES })}
-        invalid={showMissing}
-      />
-
-      {showMissing && <Alert>{t.scan.needPage}</Alert>}
-      {error && <Alert>{error}</Alert>}
-
-      <div className="max-w-[380px]">
-        <Button type="submit" disabled={uploading || pending || leaving}>
-          {pending || leaving ? t.scan.continuing : t.scan.continue}
-        </Button>
-      </div>
-    </form>
+// A numbered step of the form: a quiet serif number beside its fields
+function Step({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <section className="flex gap-6">
+      <span aria-hidden="true" className="w-6 shrink-0 font-serif text-[30px] leading-none text-gold">
+        {n}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-4">{children}</div>
+    </section>
   );
 }

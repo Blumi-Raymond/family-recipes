@@ -55,8 +55,8 @@ function NavLinks({ pathname, scanBadge }: { pathname: string | null; scanBadge?
               "inline-flex h-10 shrink-0 items-center rounded-field px-2.5 text-[15px] transition-colors max-[440px]:px-2 max-[370px]:px-1.5 max-[370px]:text-sm lg:px-3 " +
               "outline-none focus-visible:ring-2 focus-visible:ring-brand/40 " +
               (active
-                ? "bg-brand-tint font-semibold text-brand-dark"
-                : "font-medium text-ink-soft hover:bg-brand-tint hover:text-ink")
+                ? "font-medium text-ink underline decoration-1 underline-offset-[10px]"
+                : "text-ink-soft hover:text-ink")
             }
           >
             {"icon" in item ? (
@@ -90,7 +90,7 @@ function NavLinks({ pathname, scanBadge }: { pathname: string | null; scanBadge?
         href={newRecipe}
         aria-current={pathname === newRecipe ? "page" : undefined}
         className={
-          "ms-auto inline-flex h-10 shrink-0 items-center gap-1.5 rounded-field bg-brand px-3 text-sm font-semibold text-white max-[440px]:px-2.5 max-[370px]:px-2 lg:ms-2 lg:px-4 " +
+          "ms-auto inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-brand px-3 text-sm font-medium text-white max-[440px]:px-2.5 max-[370px]:px-2 lg:ms-2 lg:px-4 " +
           "transition-colors hover:bg-brand-dark outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2"
         }
       >

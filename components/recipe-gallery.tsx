@@ -64,23 +64,35 @@ export function RecipeGallery({ items, title }: { items: GalleryItem[]; title: s
         type="button"
         onClick={openLarge}
         aria-label={`${nameOf(item, current)} — ${t.recipe.enlarge}`}
-        className={`group relative block w-full overflow-hidden rounded-2xl ${focusRing} focus-visible:ring-offset-2`}
+        className={
+          `group relative block w-full overflow-hidden rounded-photo ${focusRing} focus-visible:ring-offset-2 ` +
+          "shadow-[0_30px_60px_-35px_rgb(29_28_26_/_0.45)]"
+        }
       >
-        <Photo
-          key={item.key}
-          src={item.url}
-          alt={nameOf(item, current)}
-          eager
-          // A cookbook page is shown whole, on the soft background
-          className={
-            "aspect-[4/3] w-full lg:aspect-auto lg:h-[min(40rem,calc(100dvh-12rem))] " +
-            (isPage ? "object-contain!" : "")
-          }
-        />
+        {isPage ? (
+          // A cookbook page: shown whole, as a sheet of paper with a soft shadow
+          <span className="flex aspect-[4/3] w-full items-center justify-center bg-brand-tint p-6 lg:aspect-[4/5] lg:p-10">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              key={item.key}
+              src={item.url ?? undefined}
+              alt={nameOf(item, current)}
+              className="max-h-full max-w-full rounded-[3px] object-contain shadow-[0_12px_30px_-12px_rgb(29_28_26_/_0.35)]"
+            />
+          </span>
+        ) : (
+          <Photo
+            key={item.key}
+            src={item.url}
+            alt={nameOf(item, current)}
+            eager
+            className="aspect-[4/3] w-full transition-transform duration-700 group-hover:scale-[1.02] lg:aspect-[4/5]"
+          />
+        )}
         {/* "Enlarge" hint, on hover / keyboard focus */}
         <span
           aria-hidden="true"
-          className="absolute bottom-3 end-3 flex size-10 items-center justify-center rounded-full bg-surface/90 text-brand opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+          className="absolute bottom-3 end-3 flex size-10 items-center justify-center rounded-full bg-surface/90 text-ink opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
         >
           <ExpandIcon />
         </span>
@@ -89,7 +101,7 @@ export function RecipeGallery({ items, title }: { items: GalleryItem[]; title: s
       {isPage && <p className="text-[13px] text-ink-soft">{nameOf(item, current)}</p>}
 
       {items.length > 1 && (
-        <ul className="flex flex-wrap gap-2.5" aria-label={t.recipe.photos}>
+        <ul className="flex flex-wrap gap-3" aria-label={t.recipe.photos}>
           {items.map((it, i) => (
             <li key={it.key}>
               <button
@@ -98,10 +110,10 @@ export function RecipeGallery({ items, title }: { items: GalleryItem[]; title: s
                 aria-pressed={i === current}
                 aria-label={nameOf(it, i)}
                 className={
-                  `block overflow-hidden rounded-xl transition ${focusRing} ` +
+                  `block overflow-hidden rounded-[12px] transition ${focusRing} ` +
                   (i === current
-                    ? "ring-2 ring-brand ring-offset-2"
-                    : "opacity-75 hover:opacity-100")
+                    ? "ring-1 ring-ink ring-offset-[3px] ring-offset-paper"
+                    : "opacity-60 hover:opacity-100")
                 }
               >
                 <Photo

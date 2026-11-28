@@ -98,7 +98,7 @@ export function PhotoPicker({
               <Photo
                 src={p.previewUrl}
                 alt={fmt(t.recipe.photo, { n: i + 1 })}
-                className="aspect-square w-full rounded-2xl border border-line"
+                className="aspect-square w-full rounded-photo border border-line"
               />
               {!single && p.is_cover && (
                 <span className="absolute start-2 top-2 rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-white">
@@ -129,7 +129,7 @@ export function PhotoPicker({
 
         {Array.from({ length: uploading }, (_, i) => (
           <li key={`uploading-${i}`}>
-            <div className="flex aspect-square w-full animate-pulse items-center justify-center rounded-2xl bg-brand-tint text-sm text-ink-soft">
+            <div className="flex aspect-square w-full animate-pulse items-center justify-center rounded-photo bg-brand-tint text-sm text-ink-soft">
               {t.images.uploading}
             </div>
           </li>
@@ -140,8 +140,8 @@ export function PhotoPicker({
             <label
               htmlFor={inputId}
               className={
-                "flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl " +
-                "border border-dashed border-line text-sm font-medium text-brand transition-colors hover:bg-brand-tint " +
+                "flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-photo " +
+                "border border-dashed border-ink/25 bg-surface/60 text-sm text-ink transition-colors hover:border-ink/50 hover:bg-surface " +
                 "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40"
               }
             >

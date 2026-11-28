@@ -8,6 +8,7 @@ import { countWaitingRecipes } from "@/lib/data/scan";
 import { localePath, plural } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { ScanForm } from "./scan-form";
+import { Reveal } from "@/components/reveal";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -55,8 +56,10 @@ export default async function ScanPage(props: PageProps<"/[lang]/scan">) {
           </Suspense>
         }
       />
-      <Suspense fallback={<FormSkeleton />}>
-        <Scan {...props} />
+      <Suspense fallback={<Reveal out><FormSkeleton /></Reveal>}>
+        <Reveal>
+          <Scan {...props} />
+        </Reveal>
       </Suspense>
     </>
   );

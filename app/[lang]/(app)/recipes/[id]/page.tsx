@@ -5,7 +5,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RecipeGallery, type GalleryItem } from "@/components/recipe-gallery";
-import { Badge, LinkButton } from "@/components/ui";
+import { IngredientChecklist } from "@/components/ingredient-checklist";
+import { NoPhotoCard } from "@/components/no-photo-card";
+import { LinkButton } from "@/components/ui";
 import { getTags } from "@/lib/data/common";
 import { getRecipe, type RecipeDetails } from "@/lib/data/recipes";
 import { dirOf, fmt, localePath, plural } from "@/lib/i18n/config";
@@ -13,6 +15,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { formatMinutes } from "@/lib/recipes/format";
 import { formatQuantity } from "@/lib/recipes/quantity";
 import { TrashButton } from "./trash-button";
+import { Reveal } from "@/components/reveal";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/recipes/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -55,28 +58,31 @@ async function RecipeView({ params }: PageProps<"/[lang]/recipes/[id]">) {
 
   const body = (
     // @container: ingredients and method sit side by side when the column is wide enough
-    <article className="@container flex min-w-0 flex-col gap-8">
-      {/* ---- Title, labels, source ---- */}
-      <header className="flex flex-col gap-4">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2 pt-1.5">
-            <Badge tone="brand">{t.kosher[recipe.kosher_type]}</Badge>
+    <article className="@container flex min-w-0 flex-col gap-10">
+      {/* ---- Labels, title, description, source ---- */}
+      <header className="flex flex-col gap-5">
+        <div className="flex items-center justify-between gap-4">
+          <p className="flex flex-wrap items-center gap-x-2.5 text-[13px] tracking-[0.12em] text-gold">
+            <span>{t.kosher[recipe.kosher_type]}</span>
             {tagNames.map((tag) => (
-              <Link key={tag.id} href={`${localePath(locale)}?tags=${tag.id}`} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand/40">
-                <Badge>{tag.name}</Badge>
-              </Link>
+              <span key={tag.id} className="flex items-center gap-2.5">
+                <span aria-hidden="true">·</span>
+                <Link href={`${localePath(locale)}?tags=${tag.id}`} className="hover:text-ink">
+                  {tag.name}
+                </Link>
+              </span>
             ))}
-          </div>
-          <LinkButton href={localePath(locale, `/recipes/${recipe.id}/edit`)} variant="secondary">
+          </p>
+          <LinkButton href={localePath(locale, `/recipes/${recipe.id}/edit`)} variant="secondary" size="sm">
             <PencilIcon />
             {t.common.edit}
           </LinkButton>
         </div>
-        <h1 {...content} className="text-[34px] font-bold leading-tight tracking-tight @2xl:text-[40px]">
+        <h1 {...content} className="font-serif text-[40px] font-normal leading-[1.08] tracking-tight @2xl:text-[56px]">
           {recipe.title}
         </h1>
         {recipe.description && (
-          <p {...content} className="text-[17px] leading-relaxed text-ink-soft">
+          <p {...content} className="max-w-2xl text-[17px] leading-relaxed text-ink-soft">
             {recipe.description}
           </p>
         )}
@@ -85,12 +91,12 @@ async function RecipeView({ params }: PageProps<"/[lang]/recipes/[id]">) {
 
       {/* ---- Amount and time ---- */}
       {(recipe.yield_text || recipe.servings || times.length > 0) && (
-        <dl className="flex flex-wrap gap-x-7 gap-y-4 border-y border-line py-4 sm:gap-x-10">
+        <dl className="flex flex-wrap gap-x-10 gap-y-4 border-y border-line py-5 sm:gap-x-14">
           {(recipe.yield_text || recipe.servings) && (
-            <div className="flex flex-col gap-0.5">
-              <dt className="text-[13px] text-ink-soft">{t.recipe.amount}</dt>
+            <div className="flex flex-col gap-1">
+              <dt className="text-[12px] tracking-[0.12em] text-gold">{t.recipe.amount}</dt>
               {/* "As written" in the recipe's language; servings in the site's */}
-              <dd className="text-[17px] font-semibold">
+              <dd className="font-serif text-[22px]">
                 {recipe.yield_text && <bdi {...content}>{recipe.yield_text}</bdi>}
                 {recipe.yield_text && recipe.servings && " · "}
                 {recipe.servings && <bdi>{plural(recipe.servings, t.recipe.servingsOne, t.recipe.servingsOther)}</bdi>}
@@ -98,9 +104,9 @@ async function RecipeView({ params }: PageProps<"/[lang]/recipes/[id]">) {
             </div>
           )}
           {times.map((time) => (
-            <div key={time.label} className="flex flex-col gap-0.5">
-              <dt className="text-[13px] text-ink-soft">{time.label}</dt>
-              <dd className="text-[17px] font-semibold">{formatMinutes(time.value, t.time)}</dd>
+            <div key={time.label} className="flex flex-col gap-1">
+              <dt className="text-[12px] tracking-[0.12em] text-gold">{time.label}</dt>
+              <dd className="font-serif text-[22px]">{formatMinutes(time.value, t.time)}</dd>
             </div>
           ))}
         </dl>
@@ -111,64 +117,52 @@ async function RecipeView({ params }: PageProps<"/[lang]/recipes/[id]">) {
         <div
           {...content}
           className={
-            "grid items-start gap-8 @2xl:gap-10 " +
+            "grid items-start gap-10 @2xl:gap-12 " +
             (recipe.ingredients.length > 0 && recipe.steps.length > 0
               ? "@2xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
               : "")
           }
         >
-        {recipe.ingredients.length > 0 && (
-          <section className="flex flex-col gap-4 rounded-2xl bg-brand-tint p-6">
-            <h2 lang={locale} dir={dirOf(locale)} className="flex items-baseline justify-between gap-3 text-[20px] font-bold tracking-tight">
-              {t.recipeForm.sectionIngredients}
-              <span className="text-[13px] font-normal text-ink-soft">
-                {fmt(t.recipe.ingredientsCount, { n: recipe.ingredients.length })}
-              </span>
-            </h2>
-            {bySection(recipe.ingredients).map((group, gi) => (
-              <div key={gi} className="flex flex-col gap-1">
-                {group.section && <h3 className="pt-2 text-[15px] font-semibold text-brand">{group.section}</h3>}
-                <ul className="flex flex-col">
-                  {group.items.map((ing, i) => {
-                    const qty = formatQuantity(ing.quantity, ing.quantity_max);
-                    return (
-                      <li key={i} className="border-b border-line py-2.5 text-[15px] leading-snug last:border-0">
-                        {(qty || ing.unit) && (
-                          <span className="font-semibold">
-                            <bdi>{qty}</bdi>
-                            {ing.unit ? ` ${ing.unit}` : ""}{" "}
-                          </span>
-                        )}
-                        {ing.name}
-                        {ing.note && <span className="text-ink-soft">, {ing.note}</span>}
-                        {ing.is_optional && (
-                          <span lang={locale} className="text-ink-faint"> ({t.recipe.optional})</span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+          {recipe.ingredients.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <div lang={locale} dir={dirOf(locale)} className="flex items-baseline justify-between gap-3">
+                <h2 className="font-serif text-[28px] font-normal">{t.recipeForm.sectionIngredients}</h2>
+                <span className="text-[12px] text-ink-faint">{t.recipe.tapToCheck}</span>
               </div>
-            ))}
-          </section>
-        )}
+              <IngredientChecklist
+                optionalLabel={t.recipe.optional}
+                groups={bySection(recipe.ingredients).map((group) => ({
+                  section: group.section,
+                  items: group.items.map((ing) => {
+                    const qty = formatQuantity(ing.quantity, ing.quantity_max);
+                    return {
+                      amount: [qty, ing.unit].filter(Boolean).join(" "),
+                      name: ing.name,
+                      note: ing.note,
+                      optional: ing.is_optional,
+                    };
+                  }),
+                }))}
+              />
+            </section>
+          )}
 
-        {recipe.steps.length > 0 && (
-          <section className="flex flex-col gap-5 @2xl:pt-6">
-            <h2 lang={locale} dir={dirOf(locale)} className="text-[20px] font-bold tracking-tight">
-              {t.recipeForm.sectionSteps}
-            </h2>
-            <StepsList steps={recipe.steps} />
-          </section>
-        )}
-      </div>
+          {recipe.steps.length > 0 && (
+            <section className="flex flex-col gap-5">
+              <h2 lang={locale} dir={dirOf(locale)} className="font-serif text-[28px] font-normal">
+                {t.recipeForm.sectionSteps}
+              </h2>
+              <StepsList steps={recipe.steps} />
+            </section>
+          )}
+        </div>
       )}
 
       {/* ---- Notes ---- */}
       {recipe.notes && (
-        <section className="flex flex-col gap-2 rounded-2xl border border-line p-6">
-          <h2 className="text-[17px] font-bold tracking-tight">{t.recipeForm.sectionNotes}</h2>
-          <p {...content} className="whitespace-pre-line text-[15px] leading-relaxed">
+        <section className="flex flex-col gap-2 border-t border-line pt-8">
+          <h2 className="font-serif text-[22px] font-normal">{t.recipeForm.sectionNotes}</h2>
+          <p {...content} className="max-w-2xl whitespace-pre-line text-[16px] leading-relaxed text-ink-soft">
             {recipe.notes}
           </p>
         </section>
@@ -181,17 +175,24 @@ async function RecipeView({ params }: PageProps<"/[lang]/recipes/[id]">) {
     </article>
   );
 
-  // No photos: the recipe alone, not stretched across the whole frame
-  if (gallery.length === 0) return <div className="max-w-5xl">{body}</div>;
-
-  // Photos beside the recipe on wide screens: the recipe on the start side
-  // (right in Hebrew, left in English), the photos on the end side, staying in
-  // view while scrolling. Narrower: the photos on top, then the recipe.
+  // The recipe on the start side (right in Hebrew, left in English), the photo on
+  // the end side, staying in view while scrolling. Narrower: the photo on top.
+  // No photo yet: an elegant card in its place, so every recipe has the same shape.
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12">
+    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 xl:gap-20">
       {body}
-      <aside aria-label={t.recipe.photos} className="order-first min-w-0 lg:sticky lg:top-6 lg:order-none">
-        <RecipeGallery items={gallery} title={recipe.title} />
+      <aside aria-label={t.recipe.photos} className="order-first min-w-0 lg:sticky lg:top-8 lg:order-none">
+        {gallery.length > 0 ? (
+          <RecipeGallery items={gallery} title={recipe.title} />
+        ) : (
+          <NoPhotoCard
+            title={recipe.title}
+            lang={recipe.language}
+            text={t.recipe.noPhotoYet}
+            action={t.recipe.addPhoto}
+            href={localePath(locale, `/recipes/${recipe.id}/edit`)}
+          />
+        )}
       </aside>
     </div>
   );
@@ -213,17 +214,14 @@ function StepsList({ steps }: { steps: RecipeDetails["steps"] }) {
     <div className="flex flex-col gap-5">
       {bySection(numbered).map((group, gi) => (
         <div key={gi} className="flex flex-col gap-3">
-          {group.section && <h3 className="text-[15px] font-semibold text-brand">{group.section}</h3>}
-          <ol className="flex flex-col gap-4">
+          {group.section && <h3 className="text-[13px] tracking-[0.12em] text-gold">{group.section}</h3>}
+          <ol className="flex flex-col gap-5">
             {group.items.map((step) => (
-              <li key={step.n} value={step.n} className="flex gap-3">
-                <span
-                  aria-hidden="true"
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand-dark"
-                >
+              <li key={step.n} value={step.n} className="flex gap-4">
+                <span aria-hidden="true" className="w-6 shrink-0 font-serif text-[26px] leading-[1.15] text-gold">
                   {step.n}
                 </span>
-                <p className="whitespace-pre-line pt-0.5 text-[15px] leading-relaxed">{step.instruction}</p>
+                <p className="whitespace-pre-line pt-0.5 text-[16px] leading-[1.75]">{step.instruction}</p>
               </li>
             ))}
           </ol>
@@ -240,7 +238,7 @@ async function SourceText({ recipe }: { recipe: RecipeDetails }) {
       <p className="text-[15px] text-ink-soft">
         <Link
           href={`${localePath(locale)}?book=${recipe.book.id}`}
-          className="font-medium text-brand underline-offset-4 hover:underline"
+          className="text-ink underline decoration-line decoration-1 underline-offset-4 hover:decoration-ink"
         >
           {fmt(t.recipe.fromBook, { book: recipe.book.title })}
         </Link>
@@ -260,18 +258,23 @@ async function SourceText({ recipe }: { recipe: RecipeDetails }) {
 
 function RecipeSkeleton() {
   return (
-    <div className="flex flex-col gap-6" aria-hidden="true">
-      <div className="h-7 w-24 animate-pulse rounded-full bg-brand-tint" />
-      <div className="h-10 w-2/3 animate-pulse rounded bg-brand-tint" />
-      <div className="aspect-[4/3] max-w-3xl animate-pulse rounded-2xl bg-brand-tint" />
+    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 xl:gap-20" aria-hidden="true">
+      <div className="flex flex-col gap-5">
+        <div className="h-4 w-40 animate-pulse rounded-full bg-brand-tint" />
+        <div className="h-14 w-3/4 animate-pulse rounded-xl bg-brand-tint" />
+        <div className="h-5 w-1/2 animate-pulse rounded-full bg-brand-tint" />
+      </div>
+      <div className="order-first aspect-[4/5] animate-pulse rounded-photo bg-brand-tint lg:order-none" />
     </div>
   );
 }
 
 export default function RecipePage(props: PageProps<"/[lang]/recipes/[id]">) {
   return (
-    <Suspense fallback={<RecipeSkeleton />}>
-      <RecipeView {...props} />
+    <Suspense fallback={<Reveal out><RecipeSkeleton /></Reveal>}>
+      <Reveal>
+        <RecipeView {...props} />
+      </Reveal>
     </Suspense>
   );
 }

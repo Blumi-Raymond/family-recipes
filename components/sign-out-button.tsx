@@ -7,7 +7,7 @@ export function SignOutButton({ locale, label }: { locale: Locale; label: string
       <input type="hidden" name="lang" value={locale} />
       <button
         type="submit"
-        className="h-10 rounded-field border border-line px-4 text-sm font-medium text-ink-soft transition-colors hover:bg-brand-tint hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+        className="h-10 rounded-full border border-ink/20 px-4 text-sm text-ink-soft transition-colors hover:border-ink/40 hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
       >
         {label}
       </button>

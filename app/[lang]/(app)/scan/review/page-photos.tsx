@@ -65,7 +65,7 @@ export function PagePhotos({ pages, cookbookTitle }: { pages: ReviewPage[]; cook
         dir="ltr"
         tabIndex={0}
         aria-label={name}
-        className="max-h-[60vh] overflow-auto rounded-2xl border border-line bg-brand-tint outline-none focus-visible:ring-2 focus-visible:ring-brand/40 xl:max-h-[calc(100vh-8rem)]"
+        className="max-h-[60vh] overflow-auto rounded-photo border border-line bg-brand-tint outline-none focus-visible:ring-2 focus-visible:ring-brand/40 xl:max-h-[calc(100vh-8rem)]"
       >
         {page.url ? (
           // eslint-disable-next-line @next/next/no-img-element

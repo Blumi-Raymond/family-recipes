@@ -35,7 +35,7 @@ export function ConfirmButton({
     <div
       role="group"
       aria-label={question}
-      className="flex flex-col gap-3 rounded-2xl border border-line p-4"
+      className="flex flex-col gap-3 rounded-photo border border-line p-4"
       onKeyDown={(e) => e.key === "Escape" && !pending && setAsking(false)}
     >
       <p className="text-[15px] font-medium">{question}</p>

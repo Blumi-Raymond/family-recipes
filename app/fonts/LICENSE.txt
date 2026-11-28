@@ -1,0 +1,2 @@
+Heebo and Frank Ruhl Libre — SIL Open Font License 1.1 (free to use and ship with the site).
+Copied from @fontsource-variable (Hebrew + Latin files only).

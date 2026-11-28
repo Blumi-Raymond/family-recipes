@@ -6,6 +6,7 @@ import { listTrash } from "@/lib/data/recipes";
 import { dirOf, fmt } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { RestoreButton } from "./restore-button";
+import { Reveal } from "@/components/reveal";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -18,7 +19,7 @@ async function TrashList() {
     return <EmptyState title={t.trash.emptyTitle} text={t.trash.emptyText} />;
   }
   return (
-    <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line">
+    <ul className="flex flex-col divide-y divide-line rounded-photo border border-line">
       {recipes.map((r) => {
         const days = r.daysLeft;
         return (
@@ -48,8 +49,10 @@ export default async function TrashPage() {
   return (
     <>
       <PageHeader title={t.trash.title} subtitle={t.trash.subtitle} />
-      <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-brand-tint" aria-hidden="true" />}>
-        <TrashList />
+      <Suspense fallback={<Reveal out><div className="h-40 animate-pulse rounded-photo bg-brand-tint" aria-hidden="true" /></Reveal>}>
+        <Reveal>
+          <TrashList />
+        </Reveal>
       </Suspense>
     </>
   );

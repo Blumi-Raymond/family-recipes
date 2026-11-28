@@ -181,7 +181,7 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft }: 
     );
   } else if (answer.status !== "ok" || drafts.length === 0) {
     main = (
-      <div className="flex flex-col items-start gap-3 rounded-2xl bg-brand-tint p-6">
+      <div className="flex flex-col items-start gap-3 rounded-photo bg-brand-tint p-6">
         <p className="text-[17px] font-semibold">
           {answer.status === "unreadable" ? t.scanReview.unreadable : t.scanReview.notRecipe}
         </p>
@@ -227,7 +227,7 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft }: 
             return (
               <li
                 key={i}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-5 py-4"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-photo border border-line px-5 py-4"
               >
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span lang={form.language} dir={dirOf(form.language)} className="font-semibold">
@@ -500,7 +500,7 @@ function Summary({
   return (
     <section
       aria-label={title ?? t.scanReview.summaryNone}
-      className={`flex flex-col gap-3 rounded-2xl p-5 ${items.length ? "bg-notice-tint" : "bg-brand-tint"}`}
+      className={`flex flex-col gap-3 rounded-photo p-5 ${items.length ? "bg-notice-tint" : "bg-brand-tint"}`}
     >
       {title ? (
         <h2 className="text-[17px] font-bold tracking-tight text-notice">{title}</h2>

@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Photo } from "@/components/photo";
+import { CardsSkeleton } from "@/components/skeletons";
 import { EmptyState, LinkButton, PageHeader } from "@/components/ui";
 import { listCookbooks } from "@/lib/data/cookbooks";
 import { dirOf, localePath, plural } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
+import { Reveal } from "@/components/reveal";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -28,20 +30,23 @@ async function BookList() {
   }
 
   return (
-    <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-4">
       {books.map((book) => (
         <li key={book.id} className="flex flex-col gap-3">
           <Link
             href={`${localePath(locale)}?book=${book.id}`}
-            className="group flex flex-col gap-3 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+            className="group flex flex-col gap-3 rounded-photo outline-none focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:ring-offset-4 focus-visible:ring-offset-paper"
           >
-            <Photo
-              src={book.coverUrl}
-              alt=""
-              className="aspect-[3/4] w-full rounded-2xl border border-line transition-opacity group-hover:opacity-90"
-            />
-            <div className="flex flex-col gap-0.5">
-              <span lang={book.language} dir={dirOf(book.language)} className="font-semibold leading-snug group-hover:text-brand">
+            <span className="block overflow-hidden rounded-photo">
+              <Photo
+                src={book.coverUrl}
+                alt=""
+                letter={{ text: book.title, lang: book.language }}
+                className="aspect-[3/4] w-full rounded-photo transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              />
+            </span>
+            <div className="flex flex-col gap-1 px-0.5">
+              <span lang={book.language} dir={dirOf(book.language)} className="font-serif text-[20px] leading-snug">
                 {book.title}
               </span>
               {book.author && (
@@ -49,23 +54,23 @@ async function BookList() {
                   {book.author}
                 </span>
               )}
-              <span className="text-[13px] text-ink-faint">
+              <span className="text-[13px] tracking-wide text-ink-faint">
                 {book.recipeCount === 0
                   ? t.books.recipesNone
                   : plural(book.recipeCount, t.books.recipesOne, t.books.recipesOther)}
               </span>
             </div>
           </Link>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 px-0.5">
             <Link
               href={`${localePath(locale, "/scan")}?book=${book.id}`}
-              className="text-sm font-medium text-brand underline-offset-4 hover:underline"
+              className="text-sm text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
             >
               {t.books.scan}
             </Link>
             <Link
               href={localePath(locale, `/books/${book.id}/edit`)}
-              className="text-sm font-medium text-brand underline-offset-4 hover:underline"
+              className="text-sm text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
             >
               {t.common.edit}
             </Link>
@@ -73,16 +78,6 @@ async function BookList() {
         </li>
       ))}
     </ul>
-  );
-}
-
-function BookListSkeleton() {
-  return (
-    <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4" aria-hidden="true">
-      {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-brand-tint" />
-      ))}
-    </div>
   );
 }
 
@@ -99,8 +94,10 @@ export default async function BooksPage() {
           </LinkButton>
         }
       />
-      <Suspense fallback={<BookListSkeleton />}>
-        <BookList />
+      <Suspense fallback={<Reveal out><CardsSkeleton shape="book" /></Reveal>}>
+        <Reveal>
+          <BookList />
+        </Reveal>
       </Suspense>
     </>
   );

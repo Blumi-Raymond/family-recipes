@@ -6,6 +6,7 @@ import { getPersonalGroupId, getTags } from "@/lib/data/common";
 import { listCookbookOptions } from "@/lib/data/cookbooks";
 import { getI18n } from "@/lib/i18n/server";
 import { RecipeForm } from "../recipe-form";
+import { Reveal } from "@/components/reveal";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -36,8 +37,10 @@ export default async function NewRecipePage(props: PageProps<"/[lang]/recipes/ne
   return (
     <>
       <PageHeader title={t.recipeForm.titleNew} />
-      <Suspense fallback={<FormSkeleton />}>
-        <NewRecipe {...props} />
+      <Suspense fallback={<Reveal out><FormSkeleton /></Reveal>}>
+        <Reveal>
+          <NewRecipe {...props} />
+        </Reveal>
       </Suspense>
     </>
   );

@@ -8,6 +8,7 @@ import { listOpenScans } from "@/lib/data/scan";
 import { dirOf, fmt, localePath } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { DismissScanButton } from "./dismiss-scan-button";
+import { Reveal } from "@/components/reveal";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -34,13 +35,13 @@ async function WaitingList() {
   return (
     <ul className="flex flex-col gap-3">
       {scans.map((scan) => (
-        <li key={scan.id} className="flex items-start gap-4 rounded-2xl border border-line p-3 pe-4 sm:items-center">
-          <Photo src={scan.thumbUrl} alt="" className="h-20 w-[60px] shrink-0 rounded-xl object-top" />
+        <li key={scan.id} className="flex items-start gap-5 rounded-photo border border-line bg-surface/60 p-4 pe-5 sm:items-center">
+          <Photo src={scan.thumbUrl} alt="" className="h-24 w-[72px] shrink-0 rounded-[12px] object-top" />
           <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-3 py-1">
             <div className="flex min-w-0 flex-col gap-1">
               <ul className="flex flex-col gap-0.5">
                 {scan.unsavedTitles.map((r, i) => (
-                  <li key={i} lang={r.language} dir={dirOf(r.language)} className="font-semibold leading-snug">
+                  <li key={i} lang={r.language} dir={dirOf(r.language)} className="font-serif text-[19px] leading-snug">
                     {r.title || "—"}
                   </li>
                 ))}
@@ -67,7 +68,7 @@ function ListSkeleton() {
   return (
     <div className="flex flex-col gap-3" aria-hidden="true">
       {Array.from({ length: 3 }, (_, i) => (
-        <div key={i} className="h-[106px] animate-pulse rounded-2xl bg-brand-tint" />
+        <div key={i} className="h-[130px] animate-pulse rounded-photo bg-brand-tint" />
       ))}
     </div>
   );
@@ -86,8 +87,10 @@ export default async function WaitingPage() {
           </LinkButton>
         }
       />
-      <Suspense fallback={<ListSkeleton />}>
-        <WaitingList />
+      <Suspense fallback={<Reveal out><ListSkeleton /></Reveal>}>
+        <Reveal>
+          <WaitingList />
+        </Reveal>
       </Suspense>
     </>
   );

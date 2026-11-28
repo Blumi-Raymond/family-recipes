@@ -13,6 +13,7 @@ import { localePath } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { parsePageIds } from "@/lib/scan/pages";
 import { ScanReview } from "./scan-review";
+import { Reveal } from "@/components/reveal";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -58,8 +59,10 @@ export default async function ScanReviewPage(props: PageProps<"/[lang]/scan/revi
           </LinkButton>
         }
       />
-      <Suspense fallback={<FormSkeleton />}>
-        <Review {...props} />
+      <Suspense fallback={<Reveal out><FormSkeleton /></Reveal>}>
+        <Reveal>
+          <Review {...props} />
+        </Reveal>
       </Suspense>
     </>
   );

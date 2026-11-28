@@ -50,7 +50,7 @@ export async function AuthShell({
         <div className="flex flex-1 items-center justify-center py-12">
           <div className="flex w-full max-w-[380px] flex-col gap-7">
             <div className="flex flex-col gap-2">
-              <h1 className="text-[34px] font-bold leading-tight tracking-tight">{title}</h1>
+              <h1 className="font-serif text-[40px] font-normal leading-[1.1] tracking-tight">{title}</h1>
               <p className="text-[15px] text-ink-soft">{subtitle}</p>
             </div>
             {children}
@@ -58,15 +58,15 @@ export async function AuthShell({
         </div>
       </main>
 
-      <aside className="hidden min-w-0 flex-1 flex-col justify-between bg-brand-tint p-16 lg:flex">
-        <span className="text-[13px] font-semibold tracking-wide text-brand">
+      <aside className="m-4 hidden min-w-0 flex-1 flex-col justify-between rounded-[28px] border border-line bg-surface/70 p-16 lg:flex">
+        <span className="text-[13px] tracking-[0.14em] text-gold">
           {t.authShell.tagline}
         </span>
         <div className="flex flex-col gap-5">
-          <p className="text-[56px] font-extrabold leading-[1.04] tracking-[-0.035em] xl:text-[60px]">
+          <p className="font-serif text-[56px] font-normal leading-[1.06] tracking-tight xl:text-[64px]">
             {t.authShell.headline1}
             <br />
-            <span className="text-brand">{t.authShell.headline2}</span>
+            <span className="text-gold">{t.authShell.headline2}</span>
           </p>
           <p className="max-w-[400px] text-[17px] leading-relaxed text-ink-soft">
             {t.authShell.blurb}
@@ -84,7 +84,7 @@ export async function AuthShell({
                 strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="shrink-0 text-brand"
+                className="shrink-0 text-gold"
                 aria-hidden="true"
               >
                 {f.icon}

@@ -14,16 +14,16 @@ type ButtonSize = "md" | "sm";
 
 const buttonLook: Record<ButtonVariant, string> = {
   primary: "bg-brand text-white hover:bg-brand-dark",
-  secondary: "border border-line bg-surface text-ink hover:bg-brand-tint",
+  secondary: "border border-ink/20 bg-transparent text-ink hover:border-ink/40 hover:bg-surface",
   danger: "border border-line bg-surface text-danger hover:bg-danger-tint",
 };
 
 // Shared by <Button> and <LinkButton>
 function buttonClass(variant: ButtonVariant, size: ButtonSize, block: boolean, extra: string) {
   return (
-    `inline-flex shrink-0 items-center justify-center gap-2.5 rounded-field font-semibold transition-colors ` +
+    `inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full font-medium transition-colors ` +
     `disabled:cursor-wait disabled:opacity-60 ${focusRing} ${buttonLook[variant]} ` +
-    (size === "md" ? "h-12 px-5 text-[15px] " : "h-10 px-4 text-sm ") +
+    (size === "md" ? "h-12 px-6 text-[15px] " : "h-10 px-5 text-sm ") +
     (block ? "w-full " : "") +
     extra
   );
@@ -227,7 +227,7 @@ export function ChoiceGroup<T extends string>({
               "flex h-10 cursor-pointer items-center justify-center rounded-[7px] px-2 text-[15px] transition-colors " +
               "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40 " +
               (value === o.value
-                ? "bg-brand font-semibold text-white"
+                ? "bg-brand font-medium text-white"
                 : "text-ink-soft hover:bg-brand-tint hover:text-ink")
             }
           >
@@ -278,7 +278,7 @@ export function Badge({ children, tone = "soft" }: { children: ReactNode; tone?:
   return (
     <span
       className={
-        "inline-flex h-7 items-center rounded-full px-3 text-[13px] font-medium " +
+        "inline-flex h-7 items-center rounded-full px-3 text-[13px] " +
         (tone === "brand" ? "bg-brand text-white" : "bg-brand-tint text-brand-dark")
       }
     >
@@ -357,10 +357,10 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
       <div className="flex min-w-0 flex-col gap-2">
-        <h1 className="text-[34px] font-bold leading-tight tracking-tight">{title}</h1>
-        {subtitle && <p className="text-[15px] text-ink-soft">{subtitle}</p>}
+        <h1 className="font-serif text-[38px] font-normal leading-[1.1] tracking-tight sm:text-[44px]">{title}</h1>
+        {subtitle && <p className="max-w-2xl text-[16px] leading-relaxed text-ink-soft">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -378,8 +378,8 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-2xl bg-brand-tint p-8">
-      <p className="text-[17px] font-semibold">{title}</p>
+    <div className="flex flex-col items-start gap-3 rounded-photo border border-line bg-surface/70 p-8 sm:p-10">
+      <p className="font-serif text-[26px] font-normal leading-tight">{title}</p>
       {text && <p className="max-w-md text-[15px] text-ink-soft">{text}</p>}
       {action}
     </div>
@@ -390,7 +390,7 @@ export function EmptyState({
 export function FormSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-[18px] border-t border-line pt-7 first:border-t-0 first:pt-0">
-      <h2 className="text-[17px] font-bold tracking-tight">{title}</h2>
+      <h2 className="font-serif text-[24px] font-normal leading-tight">{title}</h2>
       {children}
     </section>
   );
@@ -412,25 +412,27 @@ export function Divider({ children }: { children: ReactNode }) {
 // ---------------------------------------------------------------------
 export function Logo({ name }: { name: string }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <svg
-        width="28"
-        height="28"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="text-brand"
-        aria-hidden="true"
-      >
-        <path d="M4 11h16v2a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7v-2z" />
-        <path d="M2 11h20" />
-        <path d="M9 7c0-1.5 1-1.5 1-3" />
-        <path d="M13 7c0-1.5 1-1.5 1-3" />
-      </svg>
-      <span className="text-[17px] font-bold tracking-tight">{name}</span>
+    <div className="flex items-center gap-3">
+      {/* A small stamp: the pot inside a thin circle (like a monogram on a cookbook) */}
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-ink/25 text-ink sm:size-10">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 11h16v2a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7v-2z" />
+          <path d="M2 11h20" />
+          <path d="M9 7c0-1.5 1-1.5 1-3" />
+          <path d="M13 7c0-1.5 1-1.5 1-3" />
+        </svg>
+      </span>
+      <span className="font-serif text-[19px] font-normal tracking-tight sm:text-[22px]">{name}</span>
     </div>
   );
 }

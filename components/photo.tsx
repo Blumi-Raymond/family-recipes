@@ -1,4 +1,6 @@
-// An image from Storage (signed URL), or a soft placeholder when there is none.
+// An image from Storage (signed URL), or a soft placeholder when there is none:
+// with `letter` (a recipe or book card) — the first letter, large, in a thin
+// circle, like a stamp on paper; without it — a small pot.
 // A plain <img>: the images are already resized when uploaded, and their
 // links are temporary, so Next.js image optimization adds nothing here.
 export function Photo({
@@ -6,12 +8,31 @@ export function Photo({
   alt,
   className = "",
   eager = false,
+  letter,
 }: {
   src: string | null;
   alt: string;
   className?: string;
   eager?: boolean;
+  letter?: { text: string; lang: "he" | "en" };
 }) {
+  if (!src && letter) {
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        className={`flex items-center justify-center border border-line bg-surface/70 ${className}`}
+      >
+        <span
+          lang={letter.lang}
+          aria-hidden="true"
+          className="flex aspect-square w-[42%] items-center justify-center rounded-full border border-ink/15 font-serif text-[clamp(2rem,5vw,3.25rem)] leading-none text-ink/30"
+        >
+          {letter.text.trim().charAt(0)}
+        </span>
+      </div>
+    );
+  }
   if (!src) {
     return (
       <div

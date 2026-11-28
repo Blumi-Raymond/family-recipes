@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <div className="flex flex-1 flex-col">
       <header className="border-b border-line">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:gap-x-6 sm:px-6">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 sm:gap-x-6 sm:px-6">
           <Link href={localePath(locale)} className="rounded-field outline-none focus-visible:ring-2 focus-visible:ring-brand/40">
             <Logo name={t.meta.siteName} />
           </Link>

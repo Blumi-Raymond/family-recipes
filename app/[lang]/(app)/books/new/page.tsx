@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui";
 import { getPersonalGroupId } from "@/lib/data/common";
 import { getI18n } from "@/lib/i18n/server";
 import { BookForm } from "../book-form";
+import { Reveal } from "@/components/reveal";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -21,8 +22,10 @@ export default async function NewBookPage() {
   return (
     <>
       <PageHeader title={t.books.titleNew} />
-      <Suspense fallback={<FormSkeleton />}>
-        <NewBook />
+      <Suspense fallback={<Reveal out><FormSkeleton /></Reveal>}>
+        <Reveal>
+          <NewBook />
+        </Reveal>
       </Suspense>
     </>
   );

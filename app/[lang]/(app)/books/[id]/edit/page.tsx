@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/ui";
 import { getCookbook } from "@/lib/data/cookbooks";
 import { getI18n } from "@/lib/i18n/server";
 import { BookForm } from "../../book-form";
+import { Reveal } from "@/components/reveal";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -24,8 +25,10 @@ export default async function EditBookPage(props: PageProps<"/[lang]/books/[id]/
   return (
     <>
       <PageHeader title={t.books.titleEdit} />
-      <Suspense fallback={<FormSkeleton />}>
-        <EditBook {...props} />
+      <Suspense fallback={<Reveal out><FormSkeleton /></Reveal>}>
+        <Reveal>
+          <EditBook {...props} />
+        </Reveal>
       </Suspense>
     </>
   );

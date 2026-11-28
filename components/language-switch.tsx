@@ -20,8 +20,8 @@ function SwitchLink({ href }: { href?: string }) {
       lang={other}
       aria-label={t.language.switchLabel}
       className={
-        "inline-flex h-10 items-center rounded-field px-3 text-sm font-medium text-ink-soft " +
-        "transition-colors hover:bg-brand-tint hover:text-ink " +
+        "inline-flex h-10 items-center rounded-full px-3 text-sm text-ink-soft " +
+        "transition-colors hover:text-ink " +
         "outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
       }
     >

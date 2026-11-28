@@ -36,6 +36,7 @@ export function PagePicker({
   const labelId = useId();
   const [uploading, setUploading] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false); // a photo is being dragged over the add zone
 
   // Tell the screen while uploads are running (it waits before continuing)
   useEffect(() => onBusyChange(uploading > 0), [uploading, onBusyChange]);
@@ -43,9 +44,15 @@ export function PagePicker({
   async function onFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
     setError(null);
+    // Dragged files can be anything (the file picker only offers images)
+    const images = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    if (images.length === 0) {
+      setError(t.scan.notImage);
+      return;
+    }
     const room = Math.max(0, max - pages.length - uploading);
-    const chosen = Array.from(files).slice(0, room);
-    if (files.length > room) setError(fmt(t.scan.max, { max }));
+    const chosen = images.slice(0, room);
+    if (images.length > room) setError(fmt(t.scan.max, { max }));
     if (chosen.length === 0) return;
 
     setUploading((n) => n + chosen.length);
@@ -95,7 +102,7 @@ export function PagePicker({
         </p>
       </div>
 
-      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <ol className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {pages.map((p, i) => {
           const name = fmt(t.scan.page, { n: i + 1 });
           return (
@@ -104,9 +111,9 @@ export function PagePicker({
                 <Photo
                   src={p.previewUrl}
                   alt={name}
-                  className="aspect-[3/4] w-full rounded-2xl border border-line"
+                  className="aspect-[3/4] w-full rounded-photo border border-line shadow-[0_14px_30px_-20px_rgb(29_28_26_/_0.4)]"
                 />
-                <span className="absolute start-2 top-2 rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-white">
+                <span className="absolute start-2.5 top-2.5 rounded-full bg-ink/85 px-2.5 py-1 text-xs text-white">
                   {name}
                 </span>
               </div>
@@ -115,7 +122,7 @@ export function PagePicker({
                   <>
                     <button
                       type="button"
-                      className={`${linkButton} text-brand`}
+                      className={`${linkButton} text-ink-soft hover:text-ink`}
                       disabled={i === 0}
                       onClick={() => move(i, i - 1)}
                       aria-label={`${t.scan.moveEarlier} — ${name}`}
@@ -124,7 +131,7 @@ export function PagePicker({
                     </button>
                     <button
                       type="button"
-                      className={`${linkButton} text-brand`}
+                      className={`${linkButton} text-ink-soft hover:text-ink`}
                       disabled={i === pages.length - 1}
                       onClick={() => move(i, i + 1)}
                       aria-label={`${t.scan.moveLater} — ${name}`}
@@ -148,30 +155,43 @@ export function PagePicker({
 
         {Array.from({ length: uploading }, (_, i) => (
           <li key={`uploading-${i}`}>
-            <div className="flex aspect-[3/4] w-full animate-pulse items-center justify-center rounded-2xl bg-brand-tint text-sm text-ink-soft">
+            <div className="flex aspect-[3/4] w-full animate-pulse items-center justify-center rounded-photo bg-brand-tint text-sm text-ink-soft">
               {t.scan.uploading}
             </div>
           </li>
         ))}
 
         {canAdd && uploading === 0 && (
-          <li>
+          // No pages yet: one wide zone. After that: a tile next to the pages.
+          // Photos can also be dragged onto it from the computer.
+          <li className={pages.length === 0 ? "col-span-full" : ""}>
             <label
               htmlFor={inputId}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                void onFiles(e.dataTransfer.files);
+              }}
               className={
-                "flex aspect-[3/4] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl " +
-                `border border-dashed ${invalid ? "border-danger" : "border-line"} ` +
-                "text-sm font-medium text-brand transition-colors hover:bg-brand-tint " +
-                "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40"
+                "flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-photo text-center " +
+                (pages.length === 0 ? "min-h-64 px-6 py-12 " : "aspect-[3/4] ") +
+                `border border-dashed ${invalid ? "border-danger" : dragging ? "border-ink bg-brand-tint" : "border-ink/25"} ` +
+                "bg-surface/60 text-[15px] text-ink transition-colors hover:border-ink/50 hover:bg-surface " +
+                "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/30"
               }
             >
               <svg
-                width="24"
-                height="24"
+                width={pages.length === 0 ? 30 : 24}
+                height={pages.length === 0 ? 30 : 24}
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.7"
+                strokeWidth="1.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
@@ -180,7 +200,10 @@ export function PagePicker({
                 <path d="M14 3v5h5" />
                 <path d="M12.5 11v6M9.5 14h6" />
               </svg>
-              {pages.length === 0 ? t.scan.addPages : t.scan.addPage}
+              <span className={pages.length === 0 ? "font-serif text-[22px]" : ""}>
+                {pages.length === 0 ? t.scan.addPages : t.scan.addPage}
+              </span>
+              {pages.length === 0 && <span className="text-[13px] text-ink-faint">{t.scan.dropHint}</span>}
               <input
                 id={inputId}
                 type="file"

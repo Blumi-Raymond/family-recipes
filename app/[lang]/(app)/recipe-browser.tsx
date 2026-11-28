@@ -75,7 +75,7 @@ export function RecipeBrowser({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 rounded-2xl border border-line p-4 sm:p-5">
+      <div className="flex flex-col gap-4">
         {/* Search */}
         <div className="relative">
           <label htmlFor="search" className="sr-only">
@@ -89,7 +89,7 @@ export function RecipeBrowser({
             stroke="currentColor"
             strokeWidth="1.8"
             strokeLinecap="round"
-            className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-ink-faint"
+            className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink-faint"
             aria-hidden="true"
           >
             <circle cx="11" cy="11" r="7" />
@@ -109,7 +109,7 @@ export function RecipeBrowser({
             placeholder={t.list.searchPlaceholder}
             dir="auto"
             className={
-              "h-12 w-full rounded-field border border-line bg-surface ps-10 pe-3.5 text-[15px] text-ink " +
+              "h-12 w-full rounded-full border border-line bg-surface/80 ps-11 pe-5 text-[15px] text-ink " +
               "placeholder:text-ink-faint outline-none transition-colors focus:border-brand focus:ring-1 focus:ring-brand"
             }
           />
@@ -147,7 +147,7 @@ export function RecipeBrowser({
               aria-hidden={!hasFilters(filters)}
               tabIndex={hasFilters(filters) ? 0 : -1}
               className={
-                "h-9 rounded-field px-2 text-sm font-medium text-brand underline-offset-4 hover:underline " +
+                "h-9 rounded-full px-2 text-sm text-ink-soft underline-offset-4 hover:text-ink hover:underline " +
                 "outline-none focus-visible:ring-2 focus-visible:ring-brand/40 " +
                 (hasFilters(filters) ? "" : "invisible")
               }
