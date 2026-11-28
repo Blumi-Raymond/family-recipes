@@ -5,6 +5,8 @@ import { signImageUrls } from "@/lib/images/server";
 import { trashDaysLeft } from "@/lib/recipes/format";
 import type { KosherType } from "@/lib/recipes/schema";
 import { isUuid } from "@/lib/validation";
+import type { Locale } from "@/lib/i18n/config";
+import { translatedTitles } from "@/lib/translate/server";
 import { fail } from "./common";
 
 // ---------------------------------------------------------------------
@@ -19,19 +21,23 @@ export type RecipeFilters = {
 
 export type RecipeCard = {
   id: string;
-  title: string;
-  language: "he" | "en";
+  title: string; // in the site's language when translated
+  language: "he" | "en"; // of the title shown
+  translated: boolean;
   kosher_type: KosherType;
   bookTitle: string | null;
   thumbUrl: string | null;
 };
 
-// Characters with a special meaning in LIKE patterns / PostgREST filters
-function likePattern(text: string) {
-  return `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+// Search: the original title OR its translation, ignoring case and extra spaces
+function matches(title: string, q: string) {
+  const norm = (s: string) => s.toLocaleLowerCase().replace(/\s+/g, " ").trim();
+  return norm(title).includes(norm(q));
 }
 
-export async function listRecipes(filters: RecipeFilters): Promise<RecipeCard[]> {
+// locale: titles of recipes in the other language are shown (and searched)
+// in translation when there is one.
+export async function listRecipes(filters: RecipeFilters, locale: Locale): Promise<RecipeCard[]> {
   const supabase = await createClient();
 
   // Tags: find the recipes that have every selected tag
@@ -55,24 +61,31 @@ export async function listRecipes(filters: RecipeFilters): Promise<RecipeCard[]>
     .from("active_recipes")
     .select("id, title, language, kosher_type, cookbook_id")
     .order("created_at", { ascending: false });
-  if (filters.q) query = query.ilike("title", likePattern(filters.q));
   if (filters.kosher) query = query.eq("kosher_type", filters.kosher);
   if (filters.bookId) query = query.eq("cookbook_id", filters.bookId);
 
   // Covers and book titles: fetched whole (RLS keeps it to her groups) rather
   // than "where id in (...hundreds of ids)", which can make the request URL
   // too long once there are many recipes.
-  const [found, covers, books] = await Promise.all([
+  const [found, covers, books, translations] = await Promise.all([
     query,
     supabase.from("recipe_photos").select("recipe_id, image_path").eq("is_cover", true),
     supabase.from("cookbooks").select("id, title"),
+    translatedTitles(locale),
   ]);
   if (found.error) fail("listRecipes", found.error);
   if (covers.error) fail("listRecipes.covers", covers.error);
   if (books.error) fail("listRecipes.books", books.error);
 
   const withTags = idsWithTags ? new Set(idsWithTags) : null;
-  const recipes = withTags ? found.data.filter((r) => withTags.has(r.id)) : found.data;
+  const translatedTitle = (r: { id: string; language: Locale }) =>
+    r.language === locale ? undefined : translations.get(r.id);
+  const recipes = found.data.filter((r) => {
+    if (withTags && !withTags.has(r.id)) return false;
+    if (!filters.q) return true;
+    const other = translatedTitle(r);
+    return matches(r.title, filters.q) || (other !== undefined && matches(other, filters.q));
+  });
   if (recipes.length === 0) return [];
 
   const shown = new Set(recipes.map((r) => r.id));
@@ -84,10 +97,12 @@ export async function listRecipes(filters: RecipeFilters): Promise<RecipeCard[]>
 
   return recipes.map((r) => {
     const cover = coverOf.get(r.id);
+    const other = translatedTitle(r);
     return {
       id: r.id,
-      title: r.title,
-      language: r.language,
+      title: other ?? r.title,
+      language: other === undefined ? r.language : locale,
+      translated: other !== undefined,
       kosher_type: r.kosher_type,
       bookTitle: r.cookbook_id ? (bookTitle.get(r.cookbook_id) ?? null) : null,
       thumbUrl: cover ? (urls.get(cover) ?? null) : null,
@@ -227,19 +242,25 @@ export type TrashedRecipe = {
   daysLeft: number; // before it is deleted for good
 };
 
-export async function listTrash(): Promise<TrashedRecipe[]> {
+export async function listTrash(locale: Locale): Promise<TrashedRecipe[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("recipes")
-    .select("id, title, language, deleted_at")
-    .not("deleted_at", "is", null)
-    .order("deleted_at", { ascending: false });
+  const [{ data, error }, translations] = await Promise.all([
+    supabase
+      .from("recipes")
+      .select("id, title, language, deleted_at")
+      .not("deleted_at", "is", null)
+      .order("deleted_at", { ascending: false }),
+    translatedTitles(locale),
+  ]);
   if (error) fail("listTrash", error);
   const now = Date.now();
-  return data.map((r) => ({
+  return data.map((r) => {
+    const other = r.language === locale ? undefined : translations.get(r.id);
+    return {
     id: r.id,
-    title: r.title,
-    language: r.language,
+    title: other ?? r.title,
+    language: other === undefined ? r.language : locale,
     daysLeft: trashDaysLeft(r.deleted_at as string, now),
-  }));
+    };
+  });
 }

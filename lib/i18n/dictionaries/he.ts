@@ -234,6 +234,10 @@ const he = {
     amount: "כמות",
     ingredientsCount: "{n} מרכיבים",
     tapToCheck: "לחיצה מסמנת מה כבר בפנים",
+    tapStep: "לחיצה על מספר מסמנת שלב שסיימת",
+    progress: "{n} מתוך {total}",
+    clearMarks: "ניקוי",
+    stepLabel: "שלב {n}",
     noPhotoYet: "עוד אין תמונה למתכון הזה",
     addPhoto: "הוספת תמונה",
   },
@@ -292,6 +296,24 @@ const he = {
   // Scan review: the free path (copy instructions, paste the answer)
   // and the filled-in form next to the page photo
   // ---------------------------------------------------------------
+  translation: {
+    translatedFrom: "תורגם מאנגלית.",
+    showOriginal: "להצגת המקור",
+    showTranslation: "להצגת התרגום",
+    written: "המתכון כתוב באנגלית.",
+    translate: "תרגום לעברית",
+    translating: "מתרגמת...",
+    downloading: "מורידה את התרגום של הדפדפן... {p}%",
+    stale: "המתכון נערך אחרי התרגום.",
+    retranslate: "תרגום מחדש",
+    failed: "התרגום לא הצליח. אפשר לנסות שוב.",
+    listOne: "מתכון אחד עוד לא תורגם לעברית.",
+    listOther: "{n} מתכונים עוד לא תורגמו לעברית.",
+    listTranslate: "לתרגם עכשיו",
+    listProgress: "מתרגמת... נשארו {n}",
+    listStopped: "התרגום נעצר באמצע. אפשר לנסות שוב.",
+  },
+
   directScan: {
     title: "סריקה אוטומטית",
     text: "Claude קורא את העמודים וממלא את הטופס בשבילך. לוקח בדרך כלל פחות מדקה.",

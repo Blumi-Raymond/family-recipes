@@ -14,7 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function TrashList() {
-  const [{ t }, recipes] = await Promise.all([getI18n(), listTrash()]);
+  const { locale, t } = await getI18n();
+  const recipes = await listTrash(locale);
   if (recipes.length === 0) {
     return <EmptyState title={t.trash.emptyTitle} text={t.trash.emptyText} />;
   }

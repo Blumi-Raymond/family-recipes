@@ -1,4 +1,4 @@
-// Types that mirror supabase/migrations/ (initial schema + groups + recipe form + scan).
+// Types that mirror supabase/migrations/ (initial schema + groups + recipe form + scan + translations).
 // Written by hand for now. When the schema changes, update this file
 // (later we can generate it automatically with the Supabase CLI).
 
@@ -361,6 +361,35 @@ export type Database = {
         };
         Insert: never;
         Update: { dismissed_at?: string | null };
+        Relationships: [];
+      };
+      // A recipe translated to the other site language (migration 20261129100000).
+      recipe_translations: {
+        Row: {
+          recipe_id: string;
+          language: ContentLanguage; // translated TO this language
+          title: string;
+          content: Json; // lib/translate/recipe.ts (TranslatedContent), checked when read
+          source_hash: string; // fingerprint of the original when translated
+          model: string;
+          input_tokens: number | null;
+          output_tokens: number | null;
+          cost_usd: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          recipe_id: string;
+          language: ContentLanguage;
+          title: string;
+          content: Json;
+          source_hash: string;
+          model: string;
+          input_tokens?: number | null;
+          output_tokens?: number | null;
+          cost_usd?: number | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["recipe_translations"]["Insert"]>;
         Relationships: [];
       };
     };

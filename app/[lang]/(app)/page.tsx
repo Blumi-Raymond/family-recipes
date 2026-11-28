@@ -11,16 +11,24 @@ import { dirOf, localePath, plural } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { hasFilters, parseFilters } from "@/lib/recipes/filters";
 import { RecipeBrowser } from "./recipe-browser";
+import { TranslateAllBar } from "@/components/translate-controls";
+import { createClient } from "@/lib/supabase/server";
+import { canTranslate, untranslatedIds } from "@/lib/translate/server";
 import { Reveal } from "@/components/reveal";
 
 async function Recipes({ searchParams }: PageProps<"/[lang]">) {
   const filters = parseFilters(await searchParams);
-  const [{ locale, t }, recipes, tags, books] = await Promise.all([
-    getI18n(),
-    listRecipes(filters),
+  const { locale, t } = await getI18n();
+  const supabase = await createClient();
+  const [recipes, tags, books, aiTranslate] = await Promise.all([
+    listRecipes(filters, locale),
     getTags(),
     listCookbookOptions(),
+    canTranslate(supabase),
   ]);
+  // Recipes in the other language with no translation yet (the AI also
+  // replaces what the browser translated)
+  const untranslated = (await untranslatedIds(locale, aiTranslate))?.length ?? 0;
 
   // Nothing saved yet: invite her to add the first recipe (no filters to show)
   if (recipes.length === 0 && !hasFilters(filters)) {
@@ -39,9 +47,10 @@ async function Recipes({ searchParams }: PageProps<"/[lang]">) {
         <EmptyState title={t.list.noResultsTitle} text={t.list.noResultsText} />
       ) : (
         <>
-          <p className="mb-5 text-[13px] tracking-wide text-ink-faint" role="status">
-            {plural(recipes.length, t.list.countOne, t.list.countOther)}
-          </p>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[13px] tracking-wide text-ink-faint">
+            <p role="status">{plural(recipes.length, t.list.countOne, t.list.countOther)}</p>
+            <TranslateAllBar count={untranslated} mode={aiTranslate ? "ai" : "browser"} locale={locale} />
+          </div>
           <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-4">
             {recipes.map((r) => (
               <li key={r.id}>
@@ -80,6 +89,10 @@ async function Recipes({ searchParams }: PageProps<"/[lang]">) {
     </RecipeBrowser>
   );
 }
+
+// "Translate now" (all untranslated recipes) runs in short rounds, each a
+// Server Action of this page: allow the AI enough time per round.
+export const maxDuration = 300;
 
 export default async function Home(props: PageProps<"/[lang]">) {
   const { locale, t } = await getI18n();

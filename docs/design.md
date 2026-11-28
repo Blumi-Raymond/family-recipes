@@ -85,7 +85,12 @@ All in `components/ui.tsx` unless noted. Build screens from these.
   sticky; narrower, the photo is on top. No photo → `<NoPhotoCard>` in the same place (smaller on phones), with "הוספת
   תמונה". In the recipe column: small gray labels (kosher · tags) + "עריכה", a large serif title, description, source,
   a line of amount and times (serif values) between two thin lines, then ingredients beside the method when wide.
-  Ingredients = `<IngredientChecklist>`: a tap ticks one off while cooking (thin line through, faded; not saved).
+  Cooking mode (`components/cooking.tsx`): a tap ticks off an ingredient (thin line through, faded) or a step (tap its
+  number: it turns into a black tick, the text fades); the next step not done has a thin ring. Next to each heading:
+  a hint, then "4 of 9 · Clear" (same height). Kept on the device per recipe for 12 hours after the last tick.
+- Translation line (recipe page, under the source): "Translated from Hebrew. · Show the original", or "Written in
+  Hebrew. · Translate" — small gray text with text-buttons, so it never changes the page's height. The list shows
+  "N recipes aren't translated · Translate now" at the end of the count line.
   Method = numbered steps with quiet serif numbers. Notes, then "העברה לסל" at the end.
 - Scan screen: numbered steps (serif 1, 2) on the start side — the book, then a wide drop zone for the pages (click or
   drag photos from the computer; only images are taken) — and a "how it works" card beside them.

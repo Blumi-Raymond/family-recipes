@@ -3,6 +3,8 @@
 // Saving goes through the database function save_recipe(): one transaction,
 // so a recipe is never half-saved.
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { translateRecipe } from "@/lib/translate/server";
 import { createClient } from "@/lib/supabase/server";
 import { recipeSchema, type RecipeInput } from "@/lib/recipes/schema";
 import { isUuid, toFieldErrors } from "@/lib/validation";
@@ -41,7 +43,20 @@ export async function saveRecipe(input: RecipeInput): Promise<ActionResult> {
   }
 
   refreshAll();
-  return { ok: true, id: data };
+  // Translate it to the other site language, after the answer was sent (she
+  // doesn't wait). Only with a key and for someone allowed to use the AI; an
+  // unchanged recipe is not translated again. A failure only means the
+  // translation is missing (the recipe page offers it again).
+  const id = data;
+  after(async () => {
+    try {
+      const result = await translateRecipe(supabase, id);
+      if (result === "done") refreshAll();
+    } catch (e) {
+      console.error("translate after save failed:", e);
+    }
+  });
+  return { ok: true, id };
 }
 
 export type SimpleResult = { ok: boolean };

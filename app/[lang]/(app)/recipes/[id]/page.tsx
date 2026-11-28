@@ -1,11 +1,13 @@
-// One recipe. The interface follows the site's language; the recipe's own
-// text follows the recipe's language (an English recipe reads left-to-right).
+// One recipe. The interface follows the site's language. The recipe's text is
+// shown in the site's language too when there is a translation (29.11), with
+// "show the original"; otherwise in its own language (an English recipe reads
+// left-to-right), with a button to translate it.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RecipeGallery, type GalleryItem } from "@/components/recipe-gallery";
-import { IngredientChecklist } from "@/components/ingredient-checklist";
+import { CookingProvider, CookingStatus, IngredientChecklist, StepsChecklist } from "@/components/cooking";
 import { NoPhotoCard } from "@/components/no-photo-card";
 import { LinkButton } from "@/components/ui";
 import { getTags } from "@/lib/data/common";
@@ -15,12 +17,48 @@ import { getI18n } from "@/lib/i18n/server";
 import { formatMinutes } from "@/lib/recipes/format";
 import { formatQuantity } from "@/lib/recipes/quantity";
 import { TrashButton } from "./trash-button";
+import { TranslateButton } from "@/components/translate-controls";
+import { createClient } from "@/lib/supabase/server";
+import type { Locale } from "@/lib/i18n/config";
+import { otherLocale, type TranslatableRecipe } from "@/lib/translate/recipe";
+import { canTranslate, getRecipeTranslation, type RecipeTranslation } from "@/lib/translate/server";
 import { Reveal } from "@/components/reveal";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/recipes/[id]">): Promise<Metadata> {
   const { id } = await params;
   const recipe = await getRecipe(id);
-  return { title: recipe?.title };
+  if (!recipe) return {};
+  const { locale } = await getI18n();
+  const translation = recipe.language === locale ? null : await getRecipeTranslation(id, locale, translatable(recipe));
+  return { title: translation?.title ?? recipe.title };
+}
+
+function translatable(r: RecipeDetails): TranslatableRecipe {
+  return {
+    title: r.title,
+    description: r.description,
+    yield_text: r.yield_text,
+    source_note: r.source_note,
+    notes: r.notes,
+    ingredients: r.ingredients.map((i) => ({ section: i.section, unit: i.unit, name: i.name, note: i.note })),
+    steps: r.steps.map((s) => ({ section: s.section, instruction: s.instruction })),
+  };
+}
+
+// The recipe with its text in translation (amounts, times, photos: the same)
+function inTranslation(r: RecipeDetails, tr: RecipeTranslation, locale: Locale): RecipeDetails {
+  const c = tr.content;
+  return {
+    ...r,
+    language: locale,
+    title: tr.title,
+    description: c.description,
+    yield_text: c.yield_text,
+    source_note: c.source_note,
+    notes: c.notes,
+    ingredients: r.ingredients.map((i, k) => ({ ...i, ...c.ingredients[k] })),
+    steps: r.steps.map((st, k) => ({ ...st, ...c.steps[k] })),
+  };
 }
 
 // Items with the same heading, in order: [{ section, items }]
@@ -34,10 +72,58 @@ function bySection<T extends { section: string | null }>(items: T[]) {
   return groups;
 }
 
-async function RecipeView({ params }: PageProps<"/[lang]/recipes/[id]">) {
+async function RecipeView({ params, searchParams }: PageProps<"/[lang]/recipes/[id]">) {
   const { id } = await params;
-  const [{ locale, t }, recipe, tags] = await Promise.all([getI18n(), getRecipe(id), getTags()]);
-  if (!recipe) notFound();
+  const [{ locale, t }, original, tags, query] = await Promise.all([getI18n(), getRecipe(id), getTags(), searchParams]);
+  if (!original) notFound();
+
+  // ---- Translation into the site's language ----
+  const foreign = original.language !== locale;
+  const wantOriginal = query.original === "1";
+  const [translation, aiTranslate] = foreign
+    ? await Promise.all([
+        getRecipeTranslation(original.id, locale, translatable(original)),
+        createClient().then(canTranslate),
+      ])
+    : [null, false];
+  const recipe = translation && !wantOriginal ? inTranslation(original, translation, locale) : original;
+  const recipeHref = localePath(locale, `/recipes/${original.id}`);
+  const translateButton = (again: boolean) => (
+    <TranslateButton
+      recipeId={original.id}
+      mode={aiTranslate ? "ai" : "browser"}
+      from={original.language}
+      to={otherLocale(original.language)}
+      again={again}
+    />
+  );
+  const linkLook = "rounded-field text-ink underline decoration-line underline-offset-4 hover:decoration-ink";
+  const translationLine = foreign && (
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-faint">
+      {translation && !wantOriginal ? (
+        <>
+          <span>{t.translation.translatedFrom}</span>
+          {!translation.fresh && <span className="text-notice">{t.translation.stale}</span>}
+          <Link href={`${recipeHref}?original=1`} className={linkLook}>
+            {t.translation.showOriginal}
+          </Link>
+          {!translation.fresh && translateButton(true)}
+        </>
+      ) : translation ? (
+        <>
+          <span>{t.translation.written}</span>
+          <Link href={recipeHref} className={linkLook}>
+            {t.translation.showTranslation}
+          </Link>
+        </>
+      ) : (
+        <>
+          <span>{t.translation.written}</span>
+          {translateButton(false)}
+        </>
+      )}
+    </p>
+  );
 
   const dir = dirOf(recipe.language);
   const content = { lang: recipe.language, dir };
@@ -87,6 +173,7 @@ async function RecipeView({ params }: PageProps<"/[lang]/recipes/[id]">) {
           </p>
         )}
         <SourceText recipe={recipe} />
+        {translationLine}
       </header>
 
       {/* ---- Amount and time ---- */}
@@ -114,6 +201,7 @@ async function RecipeView({ params }: PageProps<"/[lang]/recipes/[id]">) {
 
       {/* ---- Ingredients + method ---- */}
       {(recipe.ingredients.length > 0 || recipe.steps.length > 0) && (
+        <CookingProvider recipeId={recipe.id} ingredients={recipe.ingredients.length} steps={recipe.steps.length}>
         <div
           {...content}
           className={
@@ -127,15 +215,16 @@ async function RecipeView({ params }: PageProps<"/[lang]/recipes/[id]">) {
             <section className="flex flex-col gap-3">
               <div lang={locale} dir={dirOf(locale)} className="flex items-baseline justify-between gap-3">
                 <h2 className="font-serif text-[28px] font-normal">{t.recipeForm.sectionIngredients}</h2>
-                <span className="text-[12px] text-ink-faint">{t.recipe.tapToCheck}</span>
+                <CookingStatus kind="ing" hint={t.recipe.tapToCheck} />
               </div>
               <IngredientChecklist
                 optionalLabel={t.recipe.optional}
-                groups={bySection(recipe.ingredients).map((group) => ({
+                groups={bySection(recipe.ingredients.map((ing, index) => ({ ...ing, index }))).map((group) => ({
                   section: group.section,
                   items: group.items.map((ing) => {
                     const qty = formatQuantity(ing.quantity, ing.quantity_max);
                     return {
+                      index: ing.index,
                       amount: [qty, ing.unit].filter(Boolean).join(" "),
                       name: ing.name,
                       note: ing.note,
@@ -149,13 +238,20 @@ async function RecipeView({ params }: PageProps<"/[lang]/recipes/[id]">) {
 
           {recipe.steps.length > 0 && (
             <section className="flex flex-col gap-5">
-              <h2 lang={locale} dir={dirOf(locale)} className="font-serif text-[28px] font-normal">
-                {t.recipeForm.sectionSteps}
-              </h2>
-              <StepsList steps={recipe.steps} />
+              <div lang={locale} dir={dirOf(locale)} className="flex items-baseline justify-between gap-3">
+                <h2 className="font-serif text-[28px] font-normal">{t.recipeForm.sectionSteps}</h2>
+                <CookingStatus kind="steps" hint={t.recipe.tapStep} />
+              </div>
+              <StepsChecklist
+                groups={bySection(recipe.steps.map((step, index) => ({ ...step, index }))).map((group) => ({
+                  section: group.section,
+                  items: group.items.map((step) => ({ index: step.index, text: step.instruction })),
+                }))}
+              />
             </section>
           )}
         </div>
+        </CookingProvider>
       )}
 
       {/* ---- Notes ---- */}
@@ -204,30 +300,6 @@ function PencilIcon() {
       <path d="M4 20h4L19 9l-4-4L4 16v4z" />
       <path d="M14 6l4 4" />
     </svg>
-  );
-}
-
-// Numbered steps; numbering continues across headings
-function StepsList({ steps }: { steps: RecipeDetails["steps"] }) {
-  const numbered = steps.map((step, i) => ({ ...step, n: i + 1 }));
-  return (
-    <div className="flex flex-col gap-5">
-      {bySection(numbered).map((group, gi) => (
-        <div key={gi} className="flex flex-col gap-3">
-          {group.section && <h3 className="text-[13px] tracking-[0.12em] text-gold">{group.section}</h3>}
-          <ol className="flex flex-col gap-5">
-            {group.items.map((step) => (
-              <li key={step.n} value={step.n} className="flex gap-4">
-                <span aria-hidden="true" className="w-6 shrink-0 font-serif text-[26px] leading-[1.15] text-gold">
-                  {step.n}
-                </span>
-                <p className="whitespace-pre-line pt-0.5 text-[16px] leading-[1.75]">{step.instruction}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ))}
-    </div>
   );
 }
 

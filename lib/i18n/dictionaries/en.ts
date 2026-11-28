@@ -219,6 +219,10 @@ const en: Dictionary = {
     amount: "Makes",
     ingredientsCount: "{n} ingredients",
     tapToCheck: "Tap to tick off",
+    tapStep: "Tap a number when a step is done",
+    progress: "{n} of {total}",
+    clearMarks: "Clear",
+    stepLabel: "Step {n}",
     noPhotoYet: "No photo for this recipe yet",
     addPhoto: "Add a photo",
   },
@@ -274,6 +278,24 @@ const en: Dictionary = {
   // Scan review: the free path (copy instructions, paste the answer)
   // and the filled-in form next to the page photo
   // ---------------------------------------------------------------
+  translation: {
+    translatedFrom: "Translated from Hebrew.",
+    showOriginal: "Show the original",
+    showTranslation: "Show the translation",
+    written: "This recipe is written in Hebrew.",
+    translate: "Translate to English",
+    translating: "Translating...",
+    downloading: "Downloading the browser's translator... {p}%",
+    stale: "The recipe was edited after it was translated.",
+    retranslate: "Translate again",
+    failed: "The translation didn't work. Try again.",
+    listOne: "1 recipe isn't translated to English yet.",
+    listOther: "{n} recipes aren't translated to English yet.",
+    listTranslate: "Translate now",
+    listProgress: "Translating... {n} left",
+    listStopped: "The translation stopped. Try again.",
+  },
+
   directScan: {
     title: "Automatic scan",
     text: "Claude reads the pages and fills in the form for you. Usually takes less than a minute.",
