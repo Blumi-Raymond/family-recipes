@@ -186,7 +186,6 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft, di
         <PasteSteps
           reading={reading || scanning}
           pageCount={pages.length}
-          pages={pages}
           tags={tags}
           text={text}
           setText={(v) => {
@@ -439,7 +438,6 @@ function DirectScan({
 function PasteSteps({
   reading,
   pageCount,
-  pages,
   tags,
   text,
   setText,
@@ -448,7 +446,6 @@ function PasteSteps({
 }: {
   reading: boolean;
   pageCount: number;
-  pages: ReviewPage[];
   tags: Tag[];
   text: string;
   setText: (text: string) => void;
@@ -524,7 +521,7 @@ function PasteSteps({
           <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
             <h3 className="pt-0.5 font-semibold">{t.scanReview.step2}</h3>
             <p className="max-w-xl text-[15px] text-ink-soft">{t.scanReview.step2Text}</p>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div>
               <a
                 href={CHAT_URL}
                 target="_blank"
@@ -533,19 +530,6 @@ function PasteSteps({
               >
                 {t.scanReview.openChat}
               </a>
-              {pages.map((page, i) =>
-                page.url ? (
-                  <a
-                    key={page.id}
-                    href={page.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm font-medium text-brand underline-offset-4 hover:underline"
-                  >
-                    {fmt(t.scanReview.openPage, { n: i + 1 })}
-                  </a>
-                ) : null,
-              )}
             </div>
           </div>
         </li>
