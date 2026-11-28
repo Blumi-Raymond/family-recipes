@@ -10,15 +10,17 @@
 // scan screen ("continue where you stopped") or from a scanned recipe's page.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useState, useTransition, type FormEvent } from "react";
-import { Alert, Badge, Button, CheckNote, LinkButton, TextArea } from "@/components/ui";
+import { useCallback, useEffect, useMemo, useState, useTransition, type FormEvent } from "react";
+import { Alert, Badge, Button, CheckNote, Divider, LinkButton, TextArea } from "@/components/ui";
 import { markScanRecipeSaved, saveScanDraft } from "@/lib/actions/scan";
+import { scanAutomatically } from "@/lib/actions/scan-direct";
 import type { Tag } from "@/lib/data/common";
-import type { StoredScanDraft } from "@/lib/data/scan";
+import type { DirectScanStatus, StoredScanDraft } from "@/lib/data/scan";
 import { useI18n } from "@/lib/i18n/client";
 import { dirOf, fmt, localePath, plural } from "@/lib/i18n/config";
 import type { RecipeFormState } from "@/lib/recipes/form-state";
 import type { ScanAnswer } from "@/lib/scan/answer";
+import { FREE_ERRORS, type DirectScanError } from "@/lib/scan/direct-errors";
 import { parseScanAnswer, type ParseResult } from "@/lib/scan/parse";
 import { buildScanPrompt } from "@/lib/scan/prompt";
 import { reasonText, summarizeChecks, type MarkPlace } from "@/lib/scan/review";
@@ -34,6 +36,7 @@ type Props = {
   books: { id: string; title: string }[];
   tags: Tag[];
   draft: StoredScanDraft | null; // an answer stored earlier for these pages
+  direct: DirectScanStatus; // "scan automatically" (stage 2D)
 };
 
 type View = { kind: "paste" } | { kind: "list" } | { kind: "form"; index: number };
@@ -63,7 +66,7 @@ export function ScanReview(props: Props) {
   );
 }
 
-function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft }: Props) {
+function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft, direct }: Props) {
   const { locale, t } = useI18n();
   const router = useRouter();
 
@@ -75,6 +78,7 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft }: 
   const [draftId, setDraftId] = useState<string | null>(draft?.id ?? null);
   const [notStored, setNotStored] = useState(false); // the answer couldn't be stored
   const [reading, startReading] = useTransition();
+  const [scanning, setScanning] = useState(false); // the automatic scan is running
   const [edits, setEdits] = useState<Record<number, RecipeFormState>>({});
   const [justSaved, setJustSaved] = useState<string | null>(null);
 
@@ -92,7 +96,7 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft }: 
 
   function readAnswer(e: FormEvent) {
     e.preventDefault();
-    if (reading) return;
+    if (reading || scanning) return;
     const parsed = parseScanAnswer(text);
     if (!parsed.ok) {
       setPasteError(parsed.error);
@@ -108,16 +112,21 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft }: 
       } catch {
         // no connection: same as a failed save
       }
-      // A new answer starts fresh (nothing saved from it yet)
-      setDraftId(id);
-      setNotStored(id === null);
-      setAnswer(parsed.answer);
-      setSaved({});
-      setEdits({});
-      setJustSaved(null);
-      setView(viewFor(parsed.answer, {}));
-      window.scrollTo({ top: 0 });
+      applyAnswer(parsed.answer, id);
     });
+  }
+
+  // A new answer (pasted or from the automatic scan) starts fresh:
+  // nothing saved from it yet. The server already stored it (draftId).
+  function applyAnswer(next: ScanAnswer, id: string | null) {
+    setDraftId(id);
+    setNotStored(id === null);
+    setAnswer(next);
+    setSaved({});
+    setEdits({});
+    setJustSaved(null);
+    setView(viewFor(next, {}));
+    window.scrollTo({ top: 0 });
   }
 
   const pasteAgain = () => {
@@ -165,19 +174,29 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft }: 
   let main;
   if (view.kind === "paste" || !answer) {
     main = (
-      <PasteSteps
-        reading={reading}
-        pageCount={pages.length}
-        pages={pages}
-        tags={tags}
-        text={text}
-        setText={(v) => {
-          setText(v);
-          setPasteError(null);
-        }}
-        error={pasteError}
-        onSubmit={readAnswer}
-      />
+      <div className="flex flex-col gap-10">
+        <DirectScan
+          status={direct}
+          pageIds={pageIds}
+          hasAnswer={answer !== null}
+          busy={reading}
+          onRunningChange={setScanning}
+          onAnswer={applyAnswer}
+        />
+        <PasteSteps
+          reading={reading || scanning}
+          pageCount={pages.length}
+          pages={pages}
+          tags={tags}
+          text={text}
+          setText={(v) => {
+            setText(v);
+            setPasteError(null);
+          }}
+          error={pasteError}
+          onSubmit={readAnswer}
+        />
+      </div>
     );
   } else if (answer.status !== "ok" || drafts.length === 0) {
     main = (
@@ -286,8 +305,10 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft }: 
             onChange: onDraftChange,
             onSaved: (id) => void onSaved(index, id),
             onBack: () => setView(drafts.length > 1 ? { kind: "list" } : { kind: "paste" }),
-            // Hidden after saving (kept for "back"): show the list when she returns
-            onLeft: () => setView({ kind: "list" }),
+            // Hidden after saving the LAST recipe (kept for "back"): show the list
+            // when she returns. This form is also removed when saving moves on to
+            // the next recipe — then the view has already changed: keep it.
+            onLeft: () => setView((v) => (v.kind === "form" && v.index === index ? { kind: "list" } : v)),
           }}
         />
       </div>
@@ -313,6 +334,103 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft }: 
 function newScanHref(locale: "he" | "en", cookbook: { id: string } | null) {
   const base = localePath(locale, "/scan");
   return cookbook ? `${base}?book=${cookbook.id}` : base;
+}
+
+// ---------------------------------------------------------------------
+// "Scan automatically" (stage 2D). Shown only to someone allowed to scan:
+//   key set     -> the button (+ scans left today)
+//   no key yet  -> one quiet line; the free path below works as before
+// ---------------------------------------------------------------------
+function DirectScan({
+  status,
+  pageIds,
+  hasAnswer,
+  busy,
+  onRunningChange,
+  onAnswer,
+}: {
+  status: DirectScanStatus;
+  pageIds: string[];
+  hasAnswer: boolean;
+  busy: boolean; // a pasted answer is being read
+  onRunningChange: (running: boolean) => void;
+  onAnswer: (answer: ScanAnswer, draftId: string | null) => void;
+}) {
+  const { locale, t } = useI18n();
+  const [running, startRunning] = useTransition();
+  const [error, setError] = useState<DirectScanError | null>(null);
+  const [left, setLeft] = useState(status.left);
+  const [seconds, setSeconds] = useState(0);
+
+  // A visible clock while waiting: the answer takes up to a minute or more
+  useEffect(() => {
+    onRunningChange(running);
+    if (!running) return;
+    const started = Date.now();
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => {
+      clearInterval(timer);
+      setSeconds(0);
+    };
+  }, [running, onRunningChange]);
+  useEffect(() => () => onRunningChange(false), [onRunningChange]);
+
+  if (!status.allowed) return null;
+  if (!status.configured) {
+    return <CheckNote tone="info">{t.directScan.off}</CheckNote>;
+  }
+
+  function run() {
+    if (running || busy) return;
+    setError(null);
+    startRunning(async () => {
+      let result;
+      try {
+        result = await scanAutomatically(pageIds, locale);
+      } catch {
+        // The connection to our server dropped (or the server stopped).
+        // If the scan still finished there, its answer waits in "Waiting".
+        setError("network");
+        return;
+      }
+      // Every scan that reached the AI counts, even a failed one
+      if (result.ok || !FREE_ERRORS.includes(result.error)) {
+        setLeft((n) => Math.max(0, n - 1));
+      }
+      if (result.ok) onAnswer(result.answer, result.draftId);
+      else {
+        if (result.error === "quota") setLeft(0); // used up meanwhile (e.g. in another tab)
+        setError(result.error);
+      }
+    });
+  }
+
+  const noneLeft = left <= 0;
+  return (
+    <div className="flex flex-col gap-8">
+      <section aria-labelledby="direct-scan-title" className="flex flex-col items-start gap-3 rounded-photo bg-brand-tint p-6">
+        <h2 id="direct-scan-title" className="text-[17px] font-bold tracking-tight">
+          {t.directScan.title}
+        </h2>
+        <p className="max-w-xl text-[15px] text-ink-soft">{t.directScan.text}</p>
+        {hasAnswer && <p className="max-w-xl text-sm text-ink-soft">{t.directScan.againHint}</p>}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+          <Button block={false} onClick={run} disabled={running || busy || noneLeft} aria-describedby="direct-scan-left">
+            {running ? fmt(t.directScan.running, { s: seconds }) : hasAnswer ? t.directScan.again : t.directScan.start}
+          </Button>
+          <span id="direct-scan-left" className="text-sm text-ink-soft">
+            {noneLeft ? t.directScan.leftNone : fmt(t.directScan.left, { n: left })}
+          </span>
+        </div>
+        {/* Same height whether or not it shows: nothing jumps when the scan starts */}
+        <p className={`text-sm text-ink-soft ${running ? "" : "invisible"}`} aria-hidden={!running}>
+          {t.directScan.runningHint}
+        </p>
+        {error && <Alert>{t.directScan.errors[error]}</Alert>}
+      </section>
+      <Divider>{t.directScan.orFree}</Divider>
+    </div>
+  );
 }
 
 // ---------------------------------------------------------------------

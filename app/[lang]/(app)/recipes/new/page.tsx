@@ -35,13 +35,14 @@ async function NewRecipe({ searchParams }: PageProps<"/[lang]/recipes/new">) {
 export default async function NewRecipePage(props: PageProps<"/[lang]/recipes/new">) {
   const { t } = await getI18n();
   return (
-    <>
+    // One column at a comfortable width, in the middle of the page (design.md)
+    <div className="mx-auto w-full max-w-3xl">
       <PageHeader title={t.recipeForm.titleNew} />
       <Suspense fallback={<Reveal out><FormSkeleton /></Reveal>}>
         <Reveal>
           <NewRecipe {...props} />
         </Reveal>
       </Suspense>
-    </>
+    </div>
   );
 }

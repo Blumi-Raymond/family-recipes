@@ -25,13 +25,14 @@ async function EditRecipe({ params }: PageProps<"/[lang]/recipes/[id]/edit">) {
 export default async function EditRecipePage(props: PageProps<"/[lang]/recipes/[id]/edit">) {
   const { t } = await getI18n();
   return (
-    <>
+    // One column at a comfortable width, in the middle of the page (design.md)
+    <div className="mx-auto w-full max-w-3xl">
       <PageHeader title={t.recipeForm.titleEdit} />
       <Suspense fallback={<Reveal out><FormSkeleton /></Reveal>}>
         <Reveal>
           <EditRecipe {...props} />
         </Reveal>
       </Suspense>
-    </>
+    </div>
   );
 }

@@ -8,12 +8,17 @@ import { FormSkeleton } from "@/components/skeletons";
 import { LinkButton, PageHeader } from "@/components/ui";
 import { getPersonalGroupId, getTags } from "@/lib/data/common";
 import { listCookbookOptions } from "@/lib/data/cookbooks";
-import { getScanDraft, getScanPages } from "@/lib/data/scan";
+import { getDirectScanStatus, getScanDraft, getScanPages } from "@/lib/data/scan";
 import { localePath } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { parsePageIds } from "@/lib/scan/pages";
 import { ScanReview } from "./scan-review";
 import { Reveal } from "@/components/reveal";
+
+// "Scan automatically" waits for the AI (usually under a minute, sometimes
+// more). Server Actions run with the page's time limit: 300 s is the Vercel
+// Hobby maximum (and its default with Fluid compute).
+export const maxDuration = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -25,9 +30,10 @@ async function Review({ searchParams }: PageProps<"/[lang]/scan/review">) {
   const { pages: param } = await searchParams;
   const ids = parsePageIds(param);
   if (!ids) notFound();
-  const [scan, draft, groupId, books, tags] = await Promise.all([
+  const [scan, draft, direct, groupId, books, tags] = await Promise.all([
     getScanPages(ids),
     getScanDraft(ids),
+    getDirectScanStatus(),
     getPersonalGroupId(),
     listCookbookOptions(),
     getTags(),
@@ -43,6 +49,7 @@ async function Review({ searchParams }: PageProps<"/[lang]/scan/review">) {
       books={books}
       tags={tags}
       draft={draft}
+      direct={direct}
     />
   );
 }

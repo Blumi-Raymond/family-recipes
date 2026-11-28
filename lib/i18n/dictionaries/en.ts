@@ -190,6 +190,8 @@ const en: Dictionary = {
     moveUp: "Move up",
     moveDown: "Move down",
     save: "Save recipe",
+    fixOne: "1 field to fix",
+    fixOther: "{n} fields to fix",
     noTags: "No tags yet.",
   },
 
@@ -272,6 +274,41 @@ const en: Dictionary = {
   // Scan review: the free path (copy instructions, paste the answer)
   // and the filled-in form next to the page photo
   // ---------------------------------------------------------------
+  directScan: {
+    title: "Automatic scan",
+    text: "Claude reads the pages and fills in the form for you. Usually takes less than a minute.",
+    start: "Scan automatically",
+    again: "Scan automatically again",
+    againHint: "Scanning again replaces the previous answer. Recipes already saved stay.",
+    running: "Reading the pages... {s} seconds",
+    runningHint: "You can stay on this page. If you leave, the answer will wait in \"Waiting for review\".",
+    left: "Left today: {n}",
+    leftNone: "No scans left for today.",
+    off: "Automatic scanning will work once a key is set. Meanwhile you can fill in the form through a chat with Claude.",
+    orFree: "Or for free",
+    errors: {
+      notConfigured: "Automatic scanning is not set up yet.",
+      noPermission: "You don't have permission for automatic scanning. You can fill in the form through a chat with Claude (below).",
+      quota: "No scans left for today. You can continue through a chat with Claude (below), or wait until tomorrow.",
+      pages: "The pages were not found. Start a new scan.",
+      photos: "We couldn't read the page photos. Try again, or start a new scan.",
+      too_large: "A page photo is too large. Take it again and start a new scan.",
+      auth: "The key is wrong or was revoked. How to fix it: the setup guide (docs/direct-scan-setup.md).",
+      billing: "No credit left on the Anthropic account, or the spend limit was reached. Add credit on their site; meanwhile continue through a chat with Claude.",
+      rate_limited: "Too many scans at once. Try again in a minute.",
+      overloaded: "The service is busy right now. Try again in a few minutes.",
+      network: "No connection to the service right now. Try again in a moment.",
+      timeout: "Reading took too long. Try again, or scan fewer pages at a time.",
+      model: "No suitable model was found for scanning. See the setup guide (docs/direct-scan-setup.md).",
+      truncated: "The answer was too long and got cut off. Scan fewer pages at a time.",
+      refused: "The scan didn't work. Try again, or continue through a chat with Claude (below).",
+      empty: "The scan didn't work. Try again, or continue through a chat with Claude (below).",
+      invalidResponse: "The answer wasn't valid. Try again, or continue through a chat with Claude (below).",
+      bad_request: "The scan didn't work. Try again, or continue through a chat with Claude (below).",
+      generic: "The scan didn't work. Try again in a moment.",
+    },
+  },
+
   scanReview: {
     pasteTitle: "Fill in the form through a chat with Claude",
     pasteIntro: "No key and no cost: copy the instructions into a chat with Claude together with the page photos, and paste the answer here.",

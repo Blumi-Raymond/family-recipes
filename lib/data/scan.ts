@@ -6,6 +6,7 @@ import { signImageUrls } from "@/lib/images/server";
 import { detectLanguage } from "@/lib/i18n/detect";
 import type { ScanAnswer } from "@/lib/scan/answer";
 import { inOrder, pageIdsParam } from "@/lib/scan/pages";
+import { directScanKey } from "@/lib/scan/direct";
 import { checkScanAnswer } from "@/lib/scan/parse";
 import { readSaved, unsavedIndexes } from "@/lib/scan/review";
 import { fail } from "./common";
@@ -101,16 +102,17 @@ export type OpenScan = {
 
 // Scans waiting for review: stored answers with recipes not saved yet
 // (newest first). A recipe moved to the trash counts as not saved.
-// cache(): the menu (how many are waiting) and the page ask once per request.
-export const listOpenScans = cache(async (): Promise<OpenScan[]> => {
-  const max = 40;
+// cache(): asked once per request.
+const MAX_OPEN = 40;
+
+const openDrafts = cache(async () => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("scan_drafts")
     .select("id, page_ids, answer, saved, updated_at")
     .is("dismissed_at", null)
     .order("updated_at", { ascending: false })
-    .limit(40);
+    .limit(MAX_OPEN);
   if (error) {
     if (draftsMissing(error)) return [];
     fail("listOpenScans", error);
@@ -124,24 +126,31 @@ export const listOpenScans = cache(async (): Promise<OpenScan[]> => {
   });
 
   const active = await activeRecipeIds(drafts.flatMap((d) => Object.values(d.saved)));
-  const open = drafts
+  return drafts
     .map((d) => ({ ...d, left: unsavedIndexes(d.recipes.length, onlyActive(d.saved, active)) }))
-    .filter((d) => d.left.length > 0)
-    .slice(0, max);
+    .filter((d) => d.left.length > 0);
+});
+
+// The "Waiting for review" page: with the book and a small copy of the first page
+export const listOpenScans = cache(async (): Promise<OpenScan[]> => {
+  const open = await openDrafts();
   if (open.length === 0) return [];
+  const supabase = await createClient();
 
   // The cookbook: from the first page of each scan
   const firstPages = open.map((d) => d.row.page_ids[0]);
   const pages = await supabase.from("source_pages").select("id, cookbook_id, image_path").in("id", firstPages);
   if (pages.error) fail("listOpenScans.pages", pages.error);
   const bookIds = [...new Set(pages.data.map((p) => p.cookbook_id).filter((id): id is string => !!id))];
-  const books = bookIds.length
-    ? await supabase.from("cookbooks").select("id, title").in("id", bookIds)
-    : { data: [], error: null };
+  const [books, thumbs] = await Promise.all([
+    bookIds.length
+      ? supabase.from("cookbooks").select("id, title").in("id", bookIds)
+      : Promise.resolve({ data: [] as { id: string; title: string }[], error: null }),
+    signImageUrls(pages.data.map((p) => p.image_path), "thumb"),
+  ]);
   if (books.error) fail("listOpenScans.books", books.error);
   const bookOfPage = new Map(pages.data.map((p) => [p.id, p.cookbook_id]));
   const pathOfPage = new Map(pages.data.map((p) => [p.id, p.image_path]));
-  const thumbs = await signImageUrls(pages.data.map((p) => p.image_path), "thumb");
   const titleOfBook = new Map((books.data ?? []).map((b) => [b.id, b.title]));
 
   return open.map((d) => {
@@ -160,10 +169,11 @@ export const listOpenScans = cache(async (): Promise<OpenScan[]> => {
   });
 });
 
-// How many recipes are waiting for review (for the menu)
+// How many recipes are waiting for review (the menu, on EVERY page): only
+// the stored answers — no books, page photos or image links (speed, 28.11)
 export async function countWaitingRecipes(): Promise<number> {
-  const scans = await listOpenScans();
-  return scans.reduce((n, s) => n + s.unsavedTitles.length, 0);
+  const open = await openDrafts();
+  return open.reduce((n, d) => n + d.left.length, 0);
 }
 
 // Before migration 20261125100000_scan_drafts.sql runs, the table doesn't
@@ -185,4 +195,27 @@ async function activeRecipeIds(ids: string[]): Promise<Set<string>> {
 
 function onlyActive(saved: Record<string, string>, active: Set<string>): Record<string, string> {
   return Object.fromEntries(Object.entries(saved).filter(([, id]) => active.has(id)));
+}
+
+// ---------------------------------------------------------------------
+// Automatic scan (stage 2D): is it on, and may she use it?
+//   configured  ANTHROPIC_API_KEY is set on the server
+//   allowed     she has a scan_allowances row (start_scan checks it again)
+//   left        scans left today (+ bought credits)
+// ---------------------------------------------------------------------
+export type DirectScanStatus = { configured: boolean; allowed: boolean; left: number };
+
+export async function getDirectScanStatus(): Promise<DirectScanStatus> {
+  const configured = directScanKey() !== null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_scan_quota");
+  if (error) {
+    // Not worth an error page: the free path still works
+    console.error("my_scan_quota error:", error.code, error.message);
+    return { configured, allowed: false, left: 0 };
+  }
+  const row = data?.[0];
+  if (!row?.allowed) return { configured, allowed: false, left: 0 };
+  const left = Math.max(0, row.daily_limit - row.used_today) + Math.max(0, row.credits);
+  return { configured, allowed: true, left };
 }

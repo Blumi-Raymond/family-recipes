@@ -93,9 +93,15 @@ All in `components/ui.tsx` unless noted. Build screens from these.
   one has a brand ring). A click on a small one shows it big — only for now, the main photo doesn't change. A click on the
   big one opens it over the page (dark background, previous/next, arrow keys, Escape). The scanned cookbook pages come
   last, shown whole like a sheet of paper (soft shadow on a neutral panel), with a caption.
-- Recipe form, when it is wide (`@5xl`, a full page on a computer): the recipe itself (details, ingredients, method, notes)
-  in the main column; source, amount and time, labels and photos in a 22rem side column (its own `@container`). Narrower
-  (phone, or beside the page photo when scanning): one column in that order.
+- Recipe form (28.11, Blumi: two columns are not practical for filling in): ONE column in the order she fills it in —
+  details, source, amount and time, ingredients, method, notes, labels, photos. The new/edit pages keep it (and their
+  title) at `max-w-3xl`, in the middle. Short fields sit side by side (`@xl`: yield + servings, the three times).
+- Save bar of a form: one slim sticky row at the bottom (`py-2.5`, small buttons). Messages go in the SAME row, never as
+  an extra box: "2 fields to fix" (a button that moves to the first one), a save error, or the duplicate warning (amber,
+  with its two links). The bar never grows taller because of a message.
+- Automatic scan (review screen, above the free path): a soft `bg-brand-tint` card with the button, "left today: N",
+  and a seconds counter inside the button while it waits. Shown only to someone allowed to scan; without a key, one
+  quiet `CheckNote tone="info"` line instead.
 - **Nothing moves by itself.** Something that appears or disappears depending on a choice takes a fixed place:
   - a field that depends on another (book -> "page", no book -> "other source") swaps in the same slot, same height
     (hints as placeholders there);
