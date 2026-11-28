@@ -23,13 +23,14 @@ async function EditBook({ params }: PageProps<"/[lang]/books/[id]/edit">) {
 export default async function EditBookPage(props: PageProps<"/[lang]/books/[id]/edit">) {
   const { t } = await getI18n();
   return (
-    <>
+    // One column at a comfortable width, in the middle (like the recipe form)
+    <div className="mx-auto w-full max-w-3xl">
       <PageHeader title={t.books.titleEdit} />
       <Suspense fallback={<Reveal out><FormSkeleton /></Reveal>}>
         <Reveal>
           <EditBook {...props} />
         </Reveal>
       </Suspense>
-    </>
+    </div>
   );
 }

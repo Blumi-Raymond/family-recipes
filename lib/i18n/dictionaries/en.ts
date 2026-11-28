@@ -400,8 +400,8 @@ const en: Dictionary = {
     headline2: "always within reach.",
     blurb: "No more flipping through pages or losing notes. Snap, save, and find it in a second.",
     featureScan: "Photograph a cookbook page, and the recipe is saved",
-    featureSearch: "Find by name, ingredient or type of dish",
-    featureFavorites: "Keep your favorites close",
+    featureSearch: "Find by name, cookbook or type of dish",
+    featureHandwritten: "Handwritten recipes too, with every correction",
   },
 
   auth: {

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { ConfirmButton } from "@/components/confirm-button";
 import { PhotoPicker, type PickedPhoto } from "@/components/photo-picker";
-import { Alert, Button, Field, LinkButton, TextArea } from "@/components/ui";
+import { Button, Field, LinkButton, TextArea } from "@/components/ui";
 import { deleteCookbook, saveCookbook } from "@/lib/actions/books";
 import { useLeaveAfterSave } from "@/lib/forms/use-leave-after-save";
 import { cookbookSchema, type CookbookInput } from "@/lib/books/schema";
@@ -95,7 +95,7 @@ export function BookForm({ initial, groupId }: { initial: BookFormInitial | null
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex max-w-[480px] flex-col gap-[18px]">
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-[18px]">
       <Field
         id="title"
         label={t.books.fieldTitle}
@@ -133,15 +133,21 @@ export function BookForm({ initial, groupId }: { initial: BookFormInitial | null
         onBusyChange={setUploading}
       />
 
-      {formError && <Alert>{t.formErrors[formError]}</Alert>}
-
-      <div className="mt-2 flex flex-wrap gap-2">
-        <Button type="submit" block={false} disabled={pending || leaving || uploading}>
-          {pending || leaving ? t.common.saving : uploading ? t.images.uploadingShort : t.books.save}
-        </Button>
-        <LinkButton href={booksPath} variant="secondary" size="md">
-          {t.common.cancel}
-        </LinkButton>
+      {/* Save row: like the recipe form (thin line above, the message in the same row) */}
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-7">
+        <div className="flex shrink-0 gap-2">
+          <Button type="submit" block={false} disabled={pending || leaving || uploading}>
+            {pending || leaving ? t.common.saving : uploading ? t.images.uploadingShort : t.books.save}
+          </Button>
+          <LinkButton href={booksPath} variant="secondary" size="md">
+            {t.common.cancel}
+          </LinkButton>
+        </div>
+        {formError && (
+          <p role="alert" className="min-w-0 text-sm leading-snug text-danger">
+            {t.formErrors[formError]}
+          </p>
+        )}
       </div>
 
       {initial && (

@@ -15,6 +15,8 @@ const SETTINGS: Record<ImageFolder, { max: number; webp: number; jpeg: number }>
   pages: { max: 2576, webp: 0.9, jpeg: 0.92 },
 };
 const THUMB_SIZE = 480;
+// Keep in step with MAX_PHOTO_BYTES in lib/scan/run-direct.ts (a little under it)
+const MAX_PAGE_BYTES = 3.5 * 1024 * 1024;
 
 export class ImageError extends Error {
   constructor(public kind: "type" | "upload") {
@@ -69,6 +71,15 @@ export async function uploadImage(
     full = await toBlob(image, settings.max, "image/webp", settings.webp);
     isWebp = full.type === "image/webp";
     if (!isWebp) full = await toBlob(image, settings.max, "image/jpeg", settings.jpeg);
+    // A page photo is sent to the AI, which takes up to 5 MB per image after
+    // base64 (= ~3.75 MB file). A very detailed photo can be bigger: lower the
+    // quality step by step (text stays readable) instead of failing later.
+    if (folder === "pages") {
+      for (const quality of [0.82, 0.72, 0.6]) {
+        if (full.size <= MAX_PAGE_BYTES) break;
+        full = await toBlob(image, settings.max, isWebp ? "image/webp" : "image/jpeg", quality);
+      }
+    }
     thumb = await toBlob(image, THUMB_SIZE, isWebp ? "image/webp" : "image/jpeg", 0.78);
   } finally {
     image.close(); // free the memory even if drawing failed

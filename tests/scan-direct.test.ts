@@ -439,3 +439,15 @@ test("English screen: messages are asked in English", async () => {
   });
   assert.equal((await runDirectScan([P1, P2], f.deps)).ok, true);
 });
+
+test("too many checks or tags are cut, the answer is kept", () => {
+  const data = JSON.parse(ANSWER_TEXT);
+  data.recipes[0].checks = Array.from({ length: 250 }, () => ({ field: "general", index: -1, reason: "x" }));
+  data.recipes[0].tags = Array.from({ length: 30 }, (_, i) => `t${i}`);
+  const parsed = parseScanAnswer(JSON.stringify(data));
+  assert.equal(parsed.ok, true);
+  if (parsed.ok) {
+    assert.equal(parsed.answer.recipes[0].checks.length, 200);
+    assert.equal(parsed.answer.recipes[0].tags.length, 4);
+  }
+});

@@ -136,6 +136,10 @@ const choice = <T extends string>(values: readonly [T, ...T[]]) =>
   z.preprocess((v) => (typeof v === "string" ? v.trim().toLowerCase() : v), z.enum(values));
 const list = <T extends z.ZodType>(item: T, max: number) =>
   z.preprocess((v) => (v === null || v === undefined ? [] : v), z.array(item).max(max));
+// Extras that only help (checks, tags): too many are cut, instead of losing
+// the whole answer because of them
+const capped = <T extends z.ZodType>(item: T, max: number) =>
+  z.preprocess((v) => (v === null || v === undefined ? [] : Array.isArray(v) ? v.slice(0, max) : v), z.array(item));
 
 const ingredient = z.object({
   section: text,
@@ -173,10 +177,10 @@ const recipe = z.object({
     .or(z.literal(""))
     .catch("" as const),
   kosher_reason: text,
-  tags: list(text, 20).transform((tags) => tags.filter(Boolean).slice(0, MAX_TAGS)),
+  tags: capped(text, 20).transform((tags) => tags.filter(Boolean).slice(0, MAX_TAGS)),
   handwritten_page: flag,
   continues_on_next_page: flag,
-  checks: list(check, MAX_CHECKS),
+  checks: capped(check, MAX_CHECKS),
 });
 
 export const scanAnswerSchema = z.object({

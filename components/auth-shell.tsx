@@ -37,7 +37,7 @@ export async function AuthShell({
   const features = [
     { text: t.authShell.featureScan, icon: icons.scan },
     { text: t.authShell.featureSearch, icon: icons.search },
-    { text: t.authShell.featureFavorites, icon: icons.heart },
+    { text: t.authShell.featureHandwritten, icon: icons.heart },
   ];
 
   return (

@@ -20,13 +20,14 @@ async function NewBook() {
 export default async function NewBookPage() {
   const { t } = await getI18n();
   return (
-    <>
+    // One column at a comfortable width, in the middle (like the recipe form)
+    <div className="mx-auto w-full max-w-3xl">
       <PageHeader title={t.books.titleNew} />
       <Suspense fallback={<Reveal out><FormSkeleton /></Reveal>}>
         <Reveal>
           <NewBook />
         </Reveal>
       </Suspense>
-    </>
+    </div>
   );
 }

@@ -13,7 +13,7 @@ import { DEFAULT_SCAN_MODEL, estimateCostUsd, scanWithClaude, type ScanImage } f
 import { parseScanAnswer } from "../lib/scan/parse";
 import { buildScanPrompt } from "../lib/scan/prompt";
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 3.75 * 1024 * 1024; // = 5 MB as base64, the API limit per image
 const TYPES: Record<string, ScanImage["mediaType"]> = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
@@ -57,7 +57,7 @@ async function main() {
     const mediaType = TYPES[extname(file).toLowerCase()];
     if (!mediaType) stop(`Not a JPG / PNG / WebP photo: ${file}`);
     if (statSync(file).size > MAX_BYTES) {
-      stop(`${file} is larger than 5 MB. Make it smaller (the website does this by itself).`);
+      stop(`${file} is larger than 3.75 MB. Make it smaller (the website does this by itself).`);
     }
     return { mediaType, base64: readFileSync(file).toString("base64") };
   });

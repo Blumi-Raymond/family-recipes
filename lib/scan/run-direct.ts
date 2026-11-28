@@ -19,9 +19,10 @@ import type { DirectScanError } from "./direct-errors";
 import { parseScanAnswer } from "./parse";
 import { buildScanPrompt, type PromptTag } from "./prompt";
 
-// A page photo is ~0.5–2 MB (made in the browser, long side 2576px).
-// The API accepts up to 5 MB per image.
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+// A page photo is ~0.5–2 MB (made in the browser, long side 2576px; the
+// browser keeps it under 3.5 MB). The API accepts up to 5 MB per image as
+// base64, which is 3.75 MB of file.
+export const MAX_PHOTO_BYTES = 3.75 * 1024 * 1024;
 
 export type FinishInput = {
   status: "succeeded" | "failed";

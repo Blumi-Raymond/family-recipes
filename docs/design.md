@@ -96,10 +96,11 @@ All in `components/ui.tsx` unless noted. Build screens from these.
 - Recipe form (28.11, Blumi: two columns are not practical for filling in): ONE column in the order she fills it in —
   details, source, amount and time, ingredients, method, notes, labels, photos. The new/edit pages keep it (and their
   title) at `max-w-3xl`, in the middle. Short fields sit side by side (`@xl`: yield + servings, the three times).
-- Save bar of a form: a floating pill (`rounded-[28px]`, thin line, `bg-surface/95`, the photos' soft shadow) stuck
-  `bottom-5`, on the start side, only as wide as its content: small buttons, then the message in the SAME pill, never as
-  an extra box — "2 fields to fix" (a button that moves to the first one), a save error, or the duplicate warning (amber,
-  with its two links). Its height doesn't change because of a message (54px).
+- Forms (recipe, cookbook): the page and its title at `max-w-3xl`, in the middle; fields full width of it.
+- "Not found": the same soft card as empty lists (`<NotFoundView>`); inside the site the header stays.
+- Save row of a form: at the END of the form, in the page flow (not sticky — Blumi, 28.11), a thin line above it like
+  between sections; regular-size buttons. Messages go in the SAME row, never as an extra box: "2 fields to fix" (a
+  button that moves to the first one), a save error, or the duplicate warning (amber, with its two links).
 - Text direction of fields: content fields use `dir="auto"` (follows what is typed). `Field` / `Input` / `TextArea`
   turn an EMPTY `dir="auto"` field into the page's direction, so a placeholder never jumps to the wrong side. Numbers,
   email and password are `dir="ltr"` + `text-right` in Hebrew.
