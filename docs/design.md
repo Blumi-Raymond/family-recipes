@@ -96,6 +96,8 @@ All in `components/ui.tsx` unless noted. Build screens from these.
 - Recipe form (28.11, Blumi: two columns are not practical for filling in): ONE column in the order she fills it in —
   details, source, amount and time, ingredients, method, notes, labels, photos. The new/edit pages keep it (and their
   title) at `max-w-3xl`, in the middle. Short fields sit side by side (`@xl`: yield + servings, the three times).
+- Header: on a computer (`lg`) it stays on top while scrolling (one row, `--spacing-header` = 73px, paper with blur).
+  Anything else sticky sits below it: `top-[calc(var(--spacing-header)+2rem)]`. On a phone it scrolls away.
 - Forms (recipe, cookbook): the page and its title at `max-w-3xl`, in the middle; fields full width of it.
 - "Not found": the same soft card as empty lists (`<NotFoundView>`); inside the site the header stays.
 - Save row of a form: at the END of the form, in the page flow (not sticky — Blumi, 28.11), a thin line above it like

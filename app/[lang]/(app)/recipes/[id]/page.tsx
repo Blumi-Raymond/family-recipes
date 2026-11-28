@@ -181,7 +181,7 @@ async function RecipeView({ params }: PageProps<"/[lang]/recipes/[id]">) {
   return (
     <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 xl:gap-20">
       {body}
-      <aside aria-label={t.recipe.photos} className="order-first min-w-0 lg:sticky lg:top-8 lg:order-none">
+      <aside aria-label={t.recipe.photos} className="order-first min-w-0 lg:sticky lg:top-[calc(var(--spacing-header)+2rem)] lg:order-none">
         {gallery.length > 0 ? (
           <RecipeGallery items={gallery} title={recipe.title} />
         ) : (

@@ -56,7 +56,7 @@ export function ScanReview(props: Props) {
   const { t } = useI18n();
   return (
     <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
-      <aside className="min-w-0 xl:sticky xl:top-6 xl:order-2" aria-label={t.scanReview.photos}>
+      <aside className="min-w-0 xl:sticky xl:top-[calc(var(--spacing-header)+1.5rem)] xl:order-2" aria-label={t.scanReview.photos}>
         <PagePhotos pages={props.pages} cookbookTitle={props.cookbook?.title ?? null} />
       </aside>
       <div className="min-w-0 xl:order-1">

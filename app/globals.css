@@ -26,6 +26,7 @@
   --font-serif: var(--font-serif-en), var(--font-serif-he), Georgia, serif; /* Frank Ruhl Libre — titles */
 
   --radius-field: 10px;
+  --spacing-header: 73px; /* the header on a computer (one row) — it stays on top while scrolling */
   --radius-photo: 22px; /* every photo on the site: recipe, card, cover, thumbnail */
 }
 
