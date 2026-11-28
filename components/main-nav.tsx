@@ -55,7 +55,8 @@ function NavLinks({ pathname, scanBadge }: { pathname: string | null; scanBadge?
               "inline-flex h-10 shrink-0 items-center rounded-field px-2.5 text-[15px] transition-colors max-[440px]:px-2 max-[370px]:px-1.5 max-[370px]:text-sm lg:px-3 " +
               "outline-none focus-visible:ring-2 focus-visible:ring-brand/40 " +
               (active
-                ? "font-medium text-ink underline decoration-1 underline-offset-[10px]"
+                ? // "Scan": no line under it and its number (Blumi, 28.11)
+                  "font-medium text-ink " + ("icon" in item ? "" : "underline decoration-1 underline-offset-[10px]")
                 : "text-ink-soft hover:text-ink")
             }
           >

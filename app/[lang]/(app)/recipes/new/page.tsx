@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/skeletons";
-import { PageHeader } from "@/components/ui";
+import { LinkButton, PageHeader } from "@/components/ui";
+import { localePath } from "@/lib/i18n/config";
 import { getPersonalGroupId, getTags } from "@/lib/data/common";
 import { listCookbookOptions } from "@/lib/data/cookbooks";
 import { getI18n } from "@/lib/i18n/server";
@@ -33,11 +34,33 @@ async function NewRecipe({ searchParams }: PageProps<"/[lang]/recipes/new">) {
 }
 
 export default async function NewRecipePage(props: PageProps<"/[lang]/recipes/new">) {
-  const { t } = await getI18n();
+  const { locale, t } = await getI18n();
   return (
     // One column at a comfortable width, in the middle of the page (design.md)
     <div className="mx-auto w-full max-w-3xl">
-      <PageHeader title={t.recipeForm.titleNew} />
+      <PageHeader
+        title={t.recipeForm.titleNew}
+        // A new recipe from a cookbook page: scanning is usually quicker
+        actions={
+          <LinkButton href={localePath(locale, "/scan")} variant="secondary">
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 8h3l1.5-2h7L17 8h3v11H4z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
+            {t.scan.title}
+          </LinkButton>
+        }
+      />
       <Suspense fallback={<Reveal out><FormSkeleton /></Reveal>}>
         <Reveal>
           <NewRecipe {...props} />
