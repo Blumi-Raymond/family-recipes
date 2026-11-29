@@ -80,7 +80,7 @@ function FamilyView({ family, locale, t }: { family: FamilyDetails; locale: Loca
         )}
 
         <section aria-labelledby="family-members" className="flex flex-col gap-4">
-          <h2 id="family-members" className="font-serif text-[26px] font-normal leading-tight">
+          <h2 id="family-members" className="font-serif text-[24px] font-normal leading-tight">
             {t.family.members}
           </h2>
           <ul className="flex flex-col gap-3">

@@ -355,6 +355,7 @@ const en: Dictionary = {
       bad_request: "The scan didn't work. Try again, or continue through a chat with Claude (below).",
       image: "The service couldn't read a page photo. Take it again and start a new scan.",
       generic: "The scan didn't work. Try again in a moment.",
+      lost: "The page lost contact with the site. If the scan had time to finish, the answer is waiting in \"Waiting for review\". Otherwise, try again.",
     },
   },
 

@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n/config";
+import { textAction } from "@/components/ui";
 
 export type ReviewPage = { id: string; url: string | null };
 
@@ -16,9 +17,7 @@ export function PagePhotos({ pages, cookbookTitle }: { pages: ReviewPage[]; cook
   const page = pages[Math.min(current, pages.length - 1)];
   const name = fmt(t.scan.pageOf, { n: current + 1, total: pages.length });
 
-  const textButton =
-    "rounded-field px-2 py-1 text-sm font-medium text-brand underline-offset-4 hover:underline " +
-    "outline-none focus-visible:ring-2 focus-visible:ring-brand/40";
+  const textButton = textAction("ink", "px-2 py-1");
 
   return (
     <div className="flex flex-col gap-3">

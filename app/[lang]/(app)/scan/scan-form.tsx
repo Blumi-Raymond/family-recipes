@@ -146,7 +146,7 @@ export function ScanForm({ groupId: defaultGroupId, kitchens, books: allBooks, i
         </div>
       </form>
 
-      <aside className="flex flex-col gap-6 rounded-photo border border-line bg-surface/60 p-7 lg:sticky lg:top-[calc(var(--spacing-header)+2rem)]">
+      <aside className="flex flex-col gap-6 rounded-photo border border-line bg-surface/60 p-5 sm:p-6 lg:sticky lg:top-[calc(var(--spacing-header)+2rem)]">
         <h2 className="font-serif text-[24px] font-normal">{t.scan.howTitle}</h2>
         <ol className="flex flex-col gap-5">
           {[t.scan.how1, t.scan.how2, t.scan.how3].map((text, i) => (

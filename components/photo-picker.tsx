@@ -8,7 +8,7 @@ import { fmt } from "@/lib/i18n/config";
 import { ImageError, uploadImage } from "@/lib/images/upload";
 import type { ImageFolder } from "@/lib/images/paths";
 import { Photo } from "./photo";
-import { Alert } from "./ui";
+import { Alert, textAction } from "./ui";
 
 export type PickedPhoto = {
   path: string;
@@ -111,7 +111,7 @@ export function PhotoPicker({
                 <button
                   type="button"
                   onClick={() => makeCover(p.path)}
-                  className="font-medium text-brand underline-offset-4 hover:underline"
+                  className={textAction()}
                 >
                   {t.images.makeCover}
                 </button>
@@ -119,7 +119,7 @@ export function PhotoPicker({
               <button
                 type="button"
                 onClick={() => remove(p.path)}
-                className="font-medium text-danger underline-offset-4 hover:underline"
+                className={textAction("danger")}
               >
                 {t.images.remove}
               </button>

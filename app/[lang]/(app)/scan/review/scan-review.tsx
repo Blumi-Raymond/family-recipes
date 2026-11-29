@@ -11,7 +11,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useTransition, type FormEvent } from "react";
-import { Alert, Badge, Button, CheckNote, Divider, LinkButton, TextArea } from "@/components/ui";
+import { Alert, Badge, Button, buttonClass, CheckNote, Divider, LinkButton, TextArea } from "@/components/ui";
 import { markScanRecipeSaved, saveScanDraft } from "@/lib/actions/scan";
 import { scanAutomatically } from "@/lib/actions/scan-direct";
 import type { Tag } from "@/lib/data/common";
@@ -220,7 +220,7 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft, di
     );
   } else if (answer.status !== "ok" || drafts.length === 0) {
     main = (
-      <div className="flex flex-col items-start gap-3 rounded-photo bg-brand-tint p-6">
+      <div className="flex flex-col items-start gap-3 rounded-photo border border-line bg-surface/60 p-5 sm:p-6">
         <p className="font-serif text-[24px] leading-tight">
           {answer.status === "unreadable" ? t.scanReview.unreadable : t.scanReview.notRecipe}
         </p>
@@ -412,7 +412,7 @@ function DirectScan({
       } catch {
         // The connection to our server dropped (or the server stopped).
         // If the scan still finished there, its answer waits in "Waiting".
-        setError("network");
+        setError("lost");
         onShowFree();
         return;
       }
@@ -553,10 +553,10 @@ function PasteSteps({
                 href={CHAT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center rounded-field border border-line px-4 text-sm font-medium text-ink transition-colors hover:bg-brand-tint outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                className={buttonClass("secondary", "sm", false, "")}
               >
                 {t.scanReview.openChat}
-                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ms-2 rtl:-scale-x-100">
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="rtl:-scale-x-100">
                   <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
                 </svg>
               </a>

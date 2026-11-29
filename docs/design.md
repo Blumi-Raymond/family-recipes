@@ -108,6 +108,11 @@ All in `components/ui.tsx` unless noted. Build screens from these.
 - Forms are built the same way (recipe, book): `<FormSection>`s with serif titles, then the save row (black "save",
   outline "ביטול", a thin line above). Rare actions on an existing item (move, delete) are never under the form — they
   are in the "⋯" menu of the page's title row (recipe page, book edit page, family page).
+- A small action written as a word (under a photo, in a row: "הסרה", "להקדים", "העתקת הקישור") = `textAction()`
+  in `components/ui.tsx` (underlined with a thin line; `"danger"` / `"soft"` tones). Never a one-off link style.
+- Tabs (admin) = links with the chip look (`chipClass()`), like the filter chips on the recipes page.
+- Panels (a box of content on a page: the automatic scan card, "how it works", "no recipe found", admin boxes) =
+  `rounded-photo border border-line bg-surface/60 p-5 sm:p-6`, a serif title of 24px.
 - Long text never runs out of its box: `overflow-wrap: break-word` on `body`; card titles `line-clamp-2`, one-line
   details `truncate` (with `min-w-0` on their flex/grid parent).
 - Choosing a book (`<BookSelect>`, `components/book-select.tsx`) lists every book, grouped by kitchen when there are

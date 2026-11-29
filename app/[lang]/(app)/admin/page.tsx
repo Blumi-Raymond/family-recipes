@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { EmptyState, PageHeader } from "@/components/ui";
+import { chipClass, EmptyState, PageHeader } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 import { currentMonth, formatBytes, formatUsd, monthRange, shiftMonth } from "@/lib/admin/format";
 import { adminFamilies, adminSetup, adminStorage, adminTags, adminUsage, adminUsers, isAdmin, type AdminUsage } from "@/lib/data/admin";
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const box = "rounded-photo border border-line bg-surface/60 p-5 sm:p-6";
-const list = "flex flex-col divide-y divide-line rounded-photo border border-line bg-surface/40";
+const list = "flex flex-col divide-y divide-line rounded-photo border border-line bg-surface/60";
 const sectionTitle = "font-serif text-[24px] font-normal leading-tight";
 const meta = "text-[13px] tracking-wide text-ink-faint";
 
@@ -49,16 +49,14 @@ async function Admin({ searchParams }: PageProps<"/[lang]/admin">) {
   return (
     <div className="flex flex-col">
       <PageHeader title={t.admin.title} subtitle={t.admin.subtitle} />
-      <nav aria-label={t.admin.title} className="-mt-6 mb-10 flex flex-wrap gap-x-1 gap-y-0">
+      {/* The same chips as the filters on the recipes page */}
+      <nav aria-label={t.admin.title} className="mb-8 flex flex-wrap gap-2">
         {TABS.map((name) => (
           <Link
             key={name}
             href={`${localePath(locale, "/admin")}?tab=${name}`}
             aria-current={tab === name ? "page" : undefined}
-            className={
-              "inline-flex h-10 items-center rounded-field px-2.5 text-[15px] first:ps-0 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand/40 " +
-              (tab === name ? "font-medium text-ink underline decoration-1 underline-offset-[10px]" : "text-ink-soft hover:text-ink")
-            }
+            className={chipClass(tab === name)}
           >
             {t.admin.tabs[name]}
           </Link>

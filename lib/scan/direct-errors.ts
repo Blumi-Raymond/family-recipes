@@ -11,6 +11,7 @@ export type DirectScanError =
   | "pages"
   | "photos" // a page photo could not be read from Storage
   | "invalidResponse" // an answer came, but not in the right shape
+  | "lost" // the page lost contact with our server (the scan may have finished)
   | "generic";
 
 export type DirectScanResult =

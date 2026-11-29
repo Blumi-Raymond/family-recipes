@@ -6,11 +6,10 @@
 import { useState, useTransition, type ReactNode } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { Dialog } from "./dialog";
-import { Alert, Button } from "./ui";
+import { Alert, Button, textAction } from "./ui";
 
 // A quiet action word inside a row (same look as "Clear" in cooking mode)
-export const TEXT_ACTION =
-  "rounded-field text-sm text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-ink outline-none focus-visible:ring-2 focus-visible:ring-brand/40";
+export const TEXT_ACTION = textAction();
 
 export function ConfirmButton({
   label,

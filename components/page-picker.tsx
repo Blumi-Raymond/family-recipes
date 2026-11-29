@@ -7,7 +7,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n/config";
 import { ImageError, uploadImage } from "@/lib/images/upload";
 import { Photo } from "./photo";
-import { Alert } from "./ui";
+import { Alert, textAction } from "./ui";
 
 export type PickedPage = { path: string; previewUrl: string };
 
@@ -87,9 +87,6 @@ export function PagePicker({
   }
 
   const canAdd = pages.length + uploading < max;
-  const linkButton =
-    "font-medium underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline " +
-    "rounded outline-none focus-visible:ring-2 focus-visible:ring-brand/40";
 
   return (
     <div role="group" aria-labelledby={labelId} aria-describedby={hintId} className="flex flex-col gap-3">
@@ -122,7 +119,7 @@ export function PagePicker({
                   <>
                     <button
                       type="button"
-                      className={`${linkButton} text-ink-soft hover:text-ink`}
+                      className={textAction("soft")}
                       disabled={i === 0}
                       onClick={() => move(i, i - 1)}
                       aria-label={`${t.scan.moveEarlier} — ${name}`}
@@ -131,7 +128,7 @@ export function PagePicker({
                     </button>
                     <button
                       type="button"
-                      className={`${linkButton} text-ink-soft hover:text-ink`}
+                      className={textAction("soft")}
                       disabled={i === pages.length - 1}
                       onClick={() => move(i, i + 1)}
                       aria-label={`${t.scan.moveLater} — ${name}`}
@@ -142,7 +139,7 @@ export function PagePicker({
                 )}
                 <button
                   type="button"
-                  className={`${linkButton} text-danger`}
+                  className={textAction("danger")}
                   onClick={() => remove(p.path)}
                   aria-label={`${t.scan.remove} — ${name}`}
                 >

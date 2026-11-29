@@ -19,7 +19,7 @@ const buttonLook: Record<ButtonVariant, string> = {
 };
 
 // Shared by <Button> and <LinkButton>
-function buttonClass(variant: ButtonVariant, size: ButtonSize, block: boolean, extra: string) {
+export function buttonClass(variant: ButtonVariant, size: ButtonSize, block: boolean, extra: string) {
   return (
     `inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full font-medium transition-colors ` +
     `disabled:cursor-wait disabled:opacity-60 ${focusRing} ${buttonLook[variant]} ` +
@@ -263,6 +263,28 @@ export function ChoiceGroup<T extends string>({
   );
 }
 
+// A small action written as a word (in a row, under a photo): underlined
+// with a thin line that darkens on hover. One look everywhere.
+export function textAction(tone: "ink" | "soft" | "danger" = "ink", extra = "") {
+  return (
+    "rounded-field text-sm underline decoration-line underline-offset-4 transition-colors hover:decoration-current " +
+    "outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline " +
+    (tone === "danger" ? "text-danger" : tone === "soft" ? "text-ink-soft hover:text-ink" : "text-ink") +
+    (extra ? ` ${extra}` : "")
+  );
+}
+
+// The chip look, for a link that should look like one (e.g. the admin tabs)
+export function chipClass(selected: boolean, extra = "") {
+  return (
+    `inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors ${focusRing} ` +
+    (selected
+      ? "border-brand bg-brand text-white"
+      : "border-line bg-surface text-ink-soft hover:bg-brand-tint hover:text-ink") +
+    ` ${extra}`
+  );
+}
+
 // A small rounded label. With onClick it becomes an on/off toggle.
 export function Chip({
   selected = false,
@@ -274,13 +296,7 @@ export function Chip({
     <button
       type="button"
       aria-pressed={selected}
-      className={
-        `inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors ${focusRing} ` +
-        (selected
-          ? "border-brand bg-brand text-white"
-          : "border-line bg-surface text-ink-soft hover:bg-brand-tint hover:text-ink") +
-        ` ${className}`
-      }
+      className={chipClass(selected, className)}
       {...props}
     >
       {children}
