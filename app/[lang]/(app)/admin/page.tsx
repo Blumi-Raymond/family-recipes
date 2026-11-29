@@ -8,7 +8,7 @@ import { Suspense } from "react";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 import { currentMonth, formatBytes, formatUsd, monthRange, shiftMonth } from "@/lib/admin/format";
-import { adminSetup, adminStorage, adminTags, adminUsage, adminUsers, isAdmin, type AdminUsage } from "@/lib/data/admin";
+import { adminFamilies, adminSetup, adminStorage, adminTags, adminUsage, adminUsers, isAdmin, type AdminUsage } from "@/lib/data/admin";
 import { fmt, localePath, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries/he";
 import { getI18n } from "@/lib/i18n/server";
@@ -68,12 +68,42 @@ async function Admin({ searchParams }: PageProps<"/[lang]/admin">) {
       {tab === "usage" && <Usage locale={locale} t={t} month={monthRange(monthParam) ? monthParam : currentMonth()} />}
       {tab === "tags" && <Tags locale={locale} t={t} />}
       {tab === "storage" && <Storage t={t} />}
-      {tab === "family" && <EmptyState title={t.admin.tabs.family} text={t.admin.familySoon} />}
+      {tab === "family" && <Families locale={locale} t={t} />}
     </div>
   );
 }
 
 type SectionProps = { locale: Locale; t: Dictionary };
+
+// Families on the site: numbers only (names of the families, no recipes)
+async function Families({ locale, t }: SectionProps) {
+  const families = await adminFamilies();
+  if (families.length === 0) return <EmptyState title={t.admin.tabs.family} text={t.admin.familiesEmpty} />;
+  const when = dateFormat(locale);
+  return (
+    <section className="flex flex-col gap-4">
+      <p className={meta}>{fmt(t.admin.familiesCount, { n: families.length })}</p>
+      <ul className={list}>
+        {families.map((f) => (
+          <li key={f.group_id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-4">
+            <span dir="auto" className="font-medium">
+              {f.name}
+            </span>
+            <span className={meta}>
+              {fmt(t.admin.familyRow, {
+                members: f.members,
+                managers: f.managers,
+                recipes: f.recipes,
+                invites: f.open_invites,
+                date: when.format(new Date(f.created_at)),
+              })}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 async function Users({ t }: SectionProps) {
   const users = await adminUsers();

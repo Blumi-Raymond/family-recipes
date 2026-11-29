@@ -14,6 +14,10 @@ import { countWaitingRecipes } from "@/lib/data/scan";
 import { fmt, localePath } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 
+// The quiet links beside the language switch (family, admin)
+const headerLink =
+  "inline-flex h-10 items-center rounded-field px-2 text-sm text-ink-soft transition-colors hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand/40";
+
 export default async function AppLayout({ children }: LayoutProps<"/[lang]">) {
   const { locale, t } = await getI18n();
   return (
@@ -37,6 +41,9 @@ export default async function AppLayout({ children }: LayoutProps<"/[lang]">) {
           </div>
           <div className="ms-auto flex items-center gap-2 lg:ms-0">
             {/* Only for the admin (checked again in the database on the page) */}
+            <Link href={localePath(locale, "/family")} className={headerLink}>
+              {t.nav.family}
+            </Link>
             <Suspense fallback={null}>
               <AdminLink />
             </Suspense>
@@ -66,10 +73,7 @@ async function AdminLink() {
   const [{ locale, t }, admin] = await Promise.all([getI18n(), isAdmin()]);
   if (!admin) return null;
   return (
-    <Link
-      href={localePath(locale, "/admin")}
-      className="inline-flex h-10 items-center rounded-field px-2 text-sm text-ink-soft transition-colors hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-    >
+    <Link href={localePath(locale, "/admin")} className={headerLink}>
       {t.nav.admin}
     </Link>
   );

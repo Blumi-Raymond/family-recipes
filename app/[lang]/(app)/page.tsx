@@ -7,6 +7,8 @@ import { EmptyState, LinkButton, PageHeader } from "@/components/ui";
 import { getTags } from "@/lib/data/common";
 import { listCookbookOptions } from "@/lib/data/cookbooks";
 import { listRecipes } from "@/lib/data/recipes";
+import { getKitchens } from "@/lib/data/kitchens";
+import { hasSeveralKitchens, kitchenName } from "@/lib/family/kitchens";
 import { dirOf, localePath, plural } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { hasFilters, parseFilters } from "@/lib/recipes/filters";
@@ -20,12 +22,16 @@ async function Recipes({ searchParams }: PageProps<"/[lang]">) {
   const filters = parseFilters(await searchParams);
   const { locale, t } = await getI18n();
   const supabase = await createClient();
-  const [recipes, tags, books, aiTranslate] = await Promise.all([
+  const [recipes, tags, books, aiTranslate, kitchens] = await Promise.all([
     listRecipes(filters, locale),
     getTags(),
     listCookbookOptions(),
     canTranslate(supabase),
+    getKitchens(),
   ]);
+  // Several kitchens: each card says which one (the family's name, or "My kitchen")
+  const showKitchen = hasSeveralKitchens(kitchens);
+  const kitchenOf = new Map(kitchens.map((k) => [k.id, kitchenName(k, t.family.personalKitchen)]));
   // Recipes in the other language with no translation yet (the AI also
   // replaces what the browser translated)
   const untranslated = (await untranslatedIds(locale, aiTranslate))?.length ?? 0;
@@ -42,7 +48,7 @@ async function Recipes({ searchParams }: PageProps<"/[lang]">) {
   }
 
   return (
-    <RecipeBrowser filters={filters} tags={tags} books={books}>
+    <RecipeBrowser filters={filters} tags={tags} books={books} kitchens={kitchens}>
       {recipes.length === 0 ? (
         <EmptyState title={t.list.noResultsTitle} text={t.list.noResultsText} />
       ) : (
@@ -76,6 +82,12 @@ async function Recipes({ searchParams }: PageProps<"/[lang]">) {
                         <>
                           <span aria-hidden="true">·</span>
                           <span className="truncate">{r.bookTitle}</span>
+                        </>
+                      )}
+                      {showKitchen && !filters.kitchenId && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="truncate">{kitchenOf.get(r.group_id)}</span>
                         </>
                       )}
                     </span>

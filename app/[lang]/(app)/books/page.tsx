@@ -5,7 +5,10 @@ import { Suspense } from "react";
 import { Photo } from "@/components/photo";
 import { CardsSkeleton } from "@/components/skeletons";
 import { EmptyState, LinkButton, PageHeader } from "@/components/ui";
+import { getUserId } from "@/lib/auth/current-user";
 import { listCookbooks } from "@/lib/data/cookbooks";
+import { getKitchens } from "@/lib/data/kitchens";
+import { canEdit, hasSeveralKitchens, kitchenName } from "@/lib/family/kitchens";
 import { dirOf, localePath, plural } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { Reveal } from "@/components/reveal";
@@ -17,7 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function BookList() {
   const { locale, t } = await getI18n();
-  const books = await listCookbooks();
+  const [books, kitchens, userId] = await Promise.all([listCookbooks(), getKitchens(), getUserId()]);
+  // Several kitchens: each book says which one it's in
+  const kitchenOf = new Map(kitchens.map((k) => [k.id, kitchenName(k, t.family.personalKitchen)]));
+  const showKitchen = hasSeveralKitchens(kitchens);
 
   if (books.length === 0) {
     return (
@@ -54,10 +60,18 @@ async function BookList() {
                   {book.author}
                 </span>
               )}
-              <span className="text-[13px] tracking-wide text-ink-faint">
-                {book.recipeCount === 0
-                  ? t.books.recipesNone
-                  : plural(book.recipeCount, t.books.recipesOne, t.books.recipesOther)}
+              <span className="flex min-w-0 items-center gap-2 text-[13px] tracking-wide text-ink-faint">
+                <span className="shrink-0">
+                  {book.recipeCount === 0
+                    ? t.books.recipesNone
+                    : plural(book.recipeCount, t.books.recipesOne, t.books.recipesOther)}
+                </span>
+                {showKitchen && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="truncate">{kitchenOf.get(book.group_id)}</span>
+                  </>
+                )}
               </span>
             </div>
           </Link>
@@ -68,12 +82,14 @@ async function BookList() {
             >
               {t.books.scan}
             </Link>
-            <Link
-              href={localePath(locale, `/books/${book.id}/edit`)}
-              className="text-sm text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
-            >
-              {t.common.edit}
-            </Link>
+            {canEdit({ groupId: book.group_id, authorId: book.created_by }, userId, kitchens) && (
+              <Link
+                href={localePath(locale, `/books/${book.id}/edit`)}
+                className="text-sm text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
+              >
+                {t.common.edit}
+              </Link>
+            )}
           </div>
         </li>
       ))}

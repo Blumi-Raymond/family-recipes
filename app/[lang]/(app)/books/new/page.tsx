@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/skeletons";
 import { PageHeader } from "@/components/ui";
-import { getPersonalGroupId } from "@/lib/data/common";
+import { getKitchens } from "@/lib/data/kitchens";
+import { defaultKitchenId } from "@/lib/family/kitchens";
 import { getI18n } from "@/lib/i18n/server";
 import { BookForm } from "../book-form";
 import { Reveal } from "@/components/reveal";
@@ -13,8 +14,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function NewBook() {
-  const groupId = await getPersonalGroupId();
-  return <BookForm initial={null} groupId={groupId} />;
+  const kitchens = await getKitchens();
+  const groupId = defaultKitchenId(kitchens);
+  if (!groupId) throw new Error("No kitchen for this user");
+  return <BookForm initial={null} groupId={groupId} kitchens={kitchens} />;
 }
 
 export default async function NewBookPage() {

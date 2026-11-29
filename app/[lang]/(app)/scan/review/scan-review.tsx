@@ -33,7 +33,7 @@ type Props = {
   pages: ReviewPage[];
   cookbook: { id: string; title: string } | null;
   groupId: string;
-  books: { id: string; title: string }[];
+  books: { id: string; title: string; group_id: string }[];
   tags: Tag[];
   draft: StoredScanDraft | null; // an answer stored earlier for these pages
   direct: DirectScanStatus; // "scan automatically" (stage 2D)

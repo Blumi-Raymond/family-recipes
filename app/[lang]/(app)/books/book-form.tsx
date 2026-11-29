@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { ConfirmButton } from "@/components/confirm-button";
+import { KitchenSelect } from "@/components/kitchen-select";
 import { PhotoPicker, type PickedPhoto } from "@/components/photo-picker";
 import { Button, Field, LinkButton, TextArea } from "@/components/ui";
 import { deleteCookbook, saveCookbook } from "@/lib/actions/books";
@@ -11,6 +12,7 @@ import { cookbookSchema, type CookbookInput } from "@/lib/books/schema";
 import { useI18n } from "@/lib/i18n/client";
 import { localePath, type Locale } from "@/lib/i18n/config";
 import { detectLanguage } from "@/lib/i18n/detect";
+import type { Kitchen } from "@/lib/family/kitchens";
 import { toFieldErrors, type FieldErrors, type FormErrorKey } from "@/lib/validation";
 
 export type BookFormInitial = {
@@ -23,9 +25,19 @@ export type BookFormInitial = {
   coverUrl: string | null;
 };
 
-export function BookForm({ initial, groupId }: { initial: BookFormInitial | null; groupId: string }) {
+// kitchens: a NEW book may go to any of her kitchens (choice shown when 2+)
+export function BookForm({
+  initial,
+  groupId: initialGroupId,
+  kitchens = [],
+}: {
+  initial: BookFormInitial | null;
+  groupId: string;
+  kitchens?: Kitchen[];
+}) {
   const { locale, t } = useI18n();
   const router = useRouter();
+  const [groupId, setGroupId] = useState(initialGroupId);
   const [title, setTitle] = useState(initial?.title ?? "");
   const [author, setAuthor] = useState(initial?.author ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
@@ -79,7 +91,7 @@ export function BookForm({ initial, groupId }: { initial: BookFormInitial | null
     startTransition(async () => {
       let result;
       try {
-        result = await saveCookbook(initial?.id ?? null, parsed.data);
+        result = await saveCookbook(initial?.id ?? null, parsed.data, initial ? undefined : groupId);
       } catch {
         setFormError("generic");
         return;
@@ -96,6 +108,15 @@ export function BookForm({ initial, groupId }: { initial: BookFormInitial | null
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-[18px]">
+      {!initial && (
+        <KitchenSelect
+          kitchens={kitchens}
+          value={groupId}
+          onChange={setGroupId}
+          locked={cover.length > 0 || uploading}
+          lockedHint={t.family.kitchenLockedCover}
+        />
+      )}
       <Field
         id="title"
         label={t.books.fieldTitle}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthShell } from "@/components/auth-shell";
+import { safeNext } from "@/lib/auth/safe-next";
 import { getI18n } from "@/lib/i18n/server";
 import { SignupForm } from "./signup-form";
 
@@ -10,8 +11,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function SignupPanel({ searchParams }: PageProps<"/[lang]/signup">) {
-  const { email } = await searchParams;
-  return <SignupForm initialEmail={typeof email === "string" ? email : ""} />;
+  const { email, next } = await searchParams;
+  return <SignupForm initialEmail={typeof email === "string" ? email : ""} next={safeNext(next, "")} />;
 }
 
 export default async function SignupPage(props: PageProps<"/[lang]/signup">) {

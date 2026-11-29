@@ -1,4 +1,5 @@
-// Types that mirror supabase/migrations/ (initial schema + groups + recipe form + scan + translations).
+// Types that mirror supabase/migrations/ (initial schema + groups + recipe form + scan + translations
+// + admin + family sharing).
 // Written by hand for now. When the schema changes, update this file
 // (later we can generate it automatically with the Supabase CLI).
 
@@ -49,7 +50,7 @@ export type Database = {
           created_by: string | null;
           created_at: string;
         };
-        // Created by the database (sign-up trigger). Sharing comes later.
+        // Created by the database: sign-up trigger (personal) or create_family()
         Insert: never;
         Update: never;
         Relationships: [];
@@ -499,6 +500,70 @@ export type Database = {
       admin_delete_tag: { Args: { p_id: string }; Returns: undefined };
       // Shape: lib/data/admin.ts (AdminStorage)
       admin_storage: { Args: Record<string, never>; Returns: Json };
+
+      // ---- Family sharing (20261130100000_family_sharing.sql) ----
+      // Errors: FA001..FA022 (see the migration / lib/family/errors.ts)
+      is_group_owner: { Args: { p_group_id: string }; Returns: boolean };
+      can_edit_recipe: { Args: { p_recipe_id: string }; Returns: boolean };
+      my_kitchens: {
+        Args: Record<string, never>;
+        Returns: { id: string; name: string; is_personal: boolean; role: GroupRole; member_count: number }[];
+      };
+      create_family: { Args: { p_name: string }; Returns: string };
+      rename_family: { Args: { p_group_id: string; p_name: string }; Returns: undefined };
+      delete_family: { Args: { p_group_id: string }; Returns: undefined };
+      family_members: {
+        Args: { p_group_id: string };
+        Returns: {
+          user_id: string;
+          display_name: string;
+          role: GroupRole;
+          joined_at: string;
+          is_me: boolean;
+          recipes: number;
+        }[];
+      };
+      set_member_role: { Args: { p_group_id: string; p_user_id: string; p_role: GroupRole }; Returns: undefined };
+      remove_member: { Args: { p_group_id: string; p_user_id: string }; Returns: undefined };
+      leave_family: { Args: { p_group_id: string }; Returns: undefined };
+      // { id, token, expires_at } — the token is returned only here, once
+      create_invite: { Args: { p_group_id: string }; Returns: Json };
+      revoke_invite: { Args: { p_invite_id: string }; Returns: undefined };
+      family_invites: {
+        Args: { p_group_id: string };
+        Returns: {
+          id: string;
+          created_at: string;
+          expires_at: string;
+          used_at: string | null;
+          revoked_at: string | null;
+          created_by_name: string;
+          used_by_name: string;
+        }[];
+      };
+      // { status: ok|member|expired|used|revoked|invalid, family?, invited_by?, group_id? }
+      invite_preview: { Args: { p_token: string }; Returns: Json };
+      accept_invite: { Args: { p_token: string }; Returns: string };
+      // { files: string[], book: none|match|copy }
+      move_recipe_plan: { Args: { p_recipe_id: string; p_target: string }; Returns: Json };
+      // p_files: { "<old path>": "<new path>" } -> { unused: string[] }
+      move_recipe: { Args: { p_recipe_id: string; p_target: string; p_files: Json }; Returns: Json };
+      // { files: string[], recipes: number, book: move|match }
+      move_cookbook_plan: { Args: { p_cookbook_id: string; p_target: string }; Returns: Json };
+      // -> { book_id, unused: string[] }
+      move_cookbook: { Args: { p_cookbook_id: string; p_target: string; p_files: Json }; Returns: Json };
+      admin_families: {
+        Args: Record<string, never>;
+        Returns: {
+          group_id: string;
+          name: string;
+          created_at: string;
+          members: number;
+          managers: number;
+          recipes: number;
+          open_invites: number;
+        }[];
+      };
     };
     Enums: {
       content_language: ContentLanguage;

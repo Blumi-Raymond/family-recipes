@@ -38,6 +38,8 @@ import {
 } from "@/components/ui";
 import { saveRecipe } from "@/lib/actions/recipes";
 import { findDuplicateRecipe, type Duplicate } from "@/lib/actions/scan";
+import { KitchenSelect } from "@/components/kitchen-select";
+import type { Kitchen } from "@/lib/family/kitchens";
 import type { RecipeDetails } from "@/lib/data/recipes";
 import type { Tag } from "@/lib/data/common";
 import { useLeaveAfterSave } from "@/lib/forms/use-leave-after-save";
@@ -74,8 +76,9 @@ export type ScanDraft = {
 
 type Props = {
   recipe: RecipeDetails | null; // null = new recipe
-  groupId: string;
-  books: { id: string; title: string }[];
+  groupId: string; // the kitchen it's in / goes to (new recipe: the default choice)
+  kitchens?: Kitchen[]; // new manual recipe: she may choose the kitchen (shown when 2+)
+  books: { id: string; title: string; group_id: string }[];
   tags: Tag[];
   initialBookId?: string; // new recipe opened from a cookbook
   scan?: ScanDraft;
@@ -83,9 +86,16 @@ type Props = {
 
 const NO_MARKS = new Map<string, MarkReason[]>();
 
-export function RecipeForm({ recipe, groupId, books, tags, initialBookId, scan }: Props) {
+export function RecipeForm({ recipe, groupId: initialGroupId, kitchens = [], books: allBooks, tags, initialBookId, scan }: Props) {
   const { locale, t } = useI18n();
   const router = useRouter();
+  // A book opened from: its kitchen. Otherwise the default the page chose.
+  const [groupId, setGroupId] = useState(() => {
+    const fromBook = !recipe && initialBookId ? allBooks.find((b) => b.id === initialBookId)?.group_id : undefined;
+    return fromBook ?? initialGroupId;
+  });
+  // Only books of this kitchen (the database allows no other)
+  const books = useMemo(() => allBooks.filter((b) => b.group_id === groupId), [allBooks, groupId]);
   const [form, setForm] = useState<RecipeFormState>(() => {
     if (scan) return scan.form;
     const state = initialFormState(recipe, locale);
@@ -201,7 +211,9 @@ export function RecipeForm({ recipe, groupId, books, tags, initialBookId, scan }
     }
     setErrors({});
     setFormError(null);
-    const input = scan ? { ...result.input, source_pages: scan.sourcePages } : result.input;
+    const withPages = scan ? { ...result.input, source_pages: scan.sourcePages } : result.input;
+    // A new recipe says where it goes (the kitchen of its photos / page photos)
+    const input = recipe ? withPages : { ...withPages, group_id: groupId };
 
     startTransition(async () => {
       if (scan && !allowDuplicate.current) {
@@ -255,6 +267,21 @@ export function RecipeForm({ recipe, groupId, books, tags, initialBookId, scan }
       <div className="flex min-w-0 flex-col gap-7">
         {/* ---------------- Details ---------------- */}
         <FormSection title={t.recipeForm.sectionDetails}>
+          {!recipe && !scan && (
+            <KitchenSelect
+              kitchens={kitchens}
+              value={groupId}
+              onChange={(id) => {
+                setGroupId(id);
+                // The chosen book belongs to the other kitchen: no book
+                if (form.bookId && !allBooks.some((b) => b.id === form.bookId && b.group_id === id)) {
+                  update({ bookId: "" });
+                }
+              }}
+              locked={form.photos.length > 0 || uploading}
+              lockedHint={t.family.kitchenLockedPhotos}
+            />
+          )}
           <Marked notes={
             <>
               {kosherReason && (

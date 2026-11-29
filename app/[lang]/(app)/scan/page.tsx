@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/skeletons";
 import { LinkButton, PageHeader } from "@/components/ui";
-import { getPersonalGroupId } from "@/lib/data/common";
+import { getKitchens } from "@/lib/data/kitchens";
+import { defaultKitchenId } from "@/lib/family/kitchens";
 import { listCookbookOptions } from "@/lib/data/cookbooks";
 import { countWaitingRecipes } from "@/lib/data/scan";
 import { localePath, plural } from "@/lib/i18n/config";
@@ -17,14 +18,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // ?book=<id> opens the screen with that cookbook already chosen
 async function Scan({ searchParams }: PageProps<"/[lang]/scan">) {
-  const [{ book }, groupId, books] = await Promise.all([
+  const [{ book }, kitchens, books] = await Promise.all([
     searchParams,
-    getPersonalGroupId(),
+    getKitchens(),
     listCookbookOptions(),
   ]);
+  const groupId = defaultKitchenId(kitchens);
+  if (!groupId) throw new Error("No kitchen for this user");
   return (
     <ScanForm
       groupId={groupId}
+      kitchens={kitchens}
       books={books}
       initialBookId={typeof book === "string" ? book : undefined}
     />

@@ -21,6 +21,10 @@ export async function createScanPages(input: ScanPagesInput): Promise<CreatePage
   const parsed = scanPagesSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "generic" };
   const { cookbook_id, paths } = parsed.data;
+  // The kitchen = the folder the photos were uploaded to (all the same one;
+  // the database checks it's hers and that the book is in it too)
+  const groupId = paths[0].split("/")[0];
+  if (paths.some((p) => p.split("/")[0] !== groupId)) return { ok: false, error: "generic" };
   const supabase = await createClient();
 
   // Safe to send again: if the connection dropped AFTER the rows were saved,
@@ -53,7 +57,7 @@ export async function createScanPages(input: ScanPagesInput): Promise<CreatePage
     // One insert = one transaction: either all these rows exist or none
     const { data, error } = await supabase
       .from("source_pages")
-      .insert(missing.map((image_path) => ({ image_path, cookbook_id })))
+      .insert(missing.map((image_path) => ({ group_id: groupId, image_path, cookbook_id })))
       .select("id, image_path");
     if (error) {
       console.error("createScanPages error:", error.code, error.message);

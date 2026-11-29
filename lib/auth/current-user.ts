@@ -1,6 +1,7 @@
 // Data Access Layer: one place that reads "who is logged in".
 // Reads cookies, so call it only inside a component wrapped in <Suspense>.
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,3 +30,12 @@ export async function getCurrentUser(): Promise<CurrentUser> {
     displayName: profile?.display_name || claims.email || "",
   };
 }
+
+// Only her id (no profile read) — for "may she edit this?". cache(): once per request.
+export const getUserId = cache(async (): Promise<string> => {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const sub = data?.claims?.sub;
+  if (!sub) redirect("/login");
+  return sub;
+});

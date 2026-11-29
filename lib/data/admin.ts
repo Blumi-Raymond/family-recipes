@@ -10,6 +10,7 @@ import { fail } from "./common";
 type Fn = Database["public"]["Functions"];
 export type AdminUser = Fn["admin_users"]["Returns"][number];
 export type AdminTag = Fn["admin_tags"]["Returns"][number];
+export type AdminFamily = Fn["admin_families"]["Returns"][number];
 
 export type AdminUsage = {
   totals: { kind: "scan" | "translate"; status: "succeeded" | "failed" | "pending"; count: number; input_tokens: number; output_tokens: number; cost_usd: number }[];
@@ -84,4 +85,15 @@ export function adminSetup() {
     scanModel: process.env.SCAN_MODEL?.trim() || null,
     translateModel: process.env.TRANSLATE_MODEL?.trim() || null,
   };
+}
+
+// Families (numbers only). [] before the family migration runs.
+export async function adminFamilies(): Promise<AdminFamily[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_families");
+  if (error) {
+    if (error.code === "PGRST202" || error.code === "42883") return [];
+    fail("adminFamilies", error);
+  }
+  return data;
 }

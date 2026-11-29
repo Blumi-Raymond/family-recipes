@@ -4,6 +4,7 @@
 // rows and moves on to the review screen.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition, type FormEvent } from "react";
+import { KitchenSelect } from "@/components/kitchen-select";
 import { PagePicker, type PickedPage } from "@/components/page-picker";
 import { Alert, Button, Select } from "@/components/ui";
 import { createScanPages } from "@/lib/actions/scan";
@@ -11,19 +12,24 @@ import { useLeaveAfterSave } from "@/lib/forms/use-leave-after-save";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt, localePath } from "@/lib/i18n/config";
 import { MAX_SCAN_PAGES, pageIdsParam } from "@/lib/scan/pages";
+import type { Kitchen } from "@/lib/family/kitchens";
 
 type Props = {
-  groupId: string;
-  books: { id: string; title: string }[];
+  groupId: string; // the default kitchen
+  kitchens: Kitchen[];
+  books: { id: string; title: string; group_id: string }[];
   initialBookId?: string; // opened from a cookbook
 };
 
-export function ScanForm({ groupId, books, initialBookId }: Props) {
+export function ScanForm({ groupId: defaultGroupId, kitchens, books: allBooks, initialBookId }: Props) {
   const { locale, t } = useI18n();
   const router = useRouter();
-  const [bookId, setBookId] = useState(() =>
-    initialBookId && books.some((b) => b.id === initialBookId) ? initialBookId : "",
-  );
+  const initialBook = initialBookId ? allBooks.find((b) => b.id === initialBookId) : undefined;
+  // The kitchen the pages (and later the recipes) go to: the book's, if
+  // opened from a book
+  const [groupId, setGroupId] = useState(initialBook?.group_id ?? defaultGroupId);
+  const books = allBooks.filter((b) => b.group_id === groupId);
+  const [bookId, setBookId] = useState(initialBook?.id ?? "");
   const [pages, setPages] = useState<PickedPage[]>([]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +91,19 @@ export function ScanForm({ groupId, books, initialBookId }: Props) {
     <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
       <form onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-10">
         <Step n={1}>
-          <div className="max-w-[420px]">
+          <div className="flex max-w-[420px] flex-col gap-[18px]">
+            {/* Locked once pages were uploaded: they are already in that kitchen's folder */}
+            <KitchenSelect
+              id="scan-kitchen"
+              kitchens={kitchens}
+              value={groupId}
+              onChange={(id) => {
+                setGroupId(id);
+                setBookId("");
+              }}
+              locked={pages.length > 0 || uploading}
+              lockedHint={t.family.kitchenLockedPages}
+            />
             <Select id="scan-book" label={t.scan.book} value={bookId} onChange={(e) => setBookId(e.target.value)}>
               <option value="">{t.scan.noBook}</option>
               {books.map((b) => (

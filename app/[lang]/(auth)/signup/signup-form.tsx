@@ -8,7 +8,8 @@ import { useI18n } from "@/lib/i18n/client";
 import { fmt, localePath } from "@/lib/i18n/config";
 import { GoogleButton } from "../login/google-button";
 
-export function SignupForm({ initialEmail }: { initialEmail: string }) {
+// next: where to go after signing up (e.g. an invite link); "" = home page
+export function SignupForm({ initialEmail, next = "" }: { initialEmail: string; next?: string }) {
   const { locale, t } = useI18n();
   const [state, action, pending] = useActionState<AuthFormState, FormData>(signUp, {
     email: initialEmail,
@@ -18,18 +19,20 @@ export function SignupForm({ initialEmail }: { initialEmail: string }) {
     return <Alert tone="success">{fmt(t.signup.checkEmail, { email: state.email ?? "" })}</Alert>;
   }
 
-  const loginHref =
-    localePath(locale, "/login") +
-    (state.email ? `?email=${encodeURIComponent(state.email)}` : "");
+  const loginQuery = new URLSearchParams();
+  if (state.email) loginQuery.set("email", state.email);
+  if (next) loginQuery.set("next", next);
+  const loginHref = localePath(locale, "/login") + (loginQuery.size ? `?${loginQuery}` : "");
   const ltrField = locale === "he" ? "text-right" : "";
 
   return (
     <div className="flex flex-col gap-7">
-      <GoogleButton />
+      <GoogleButton next={next} />
       <Divider>{t.auth.or}</Divider>
 
       <form action={action} className="flex flex-col gap-[18px]">
         <input type="hidden" name="lang" value={locale} />
+        <input type="hidden" name="next" value={next} />
         <Field
           id="name"
           name="name"

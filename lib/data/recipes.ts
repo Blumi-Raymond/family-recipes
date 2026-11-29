@@ -17,10 +17,12 @@ export type RecipeFilters = {
   kosher: KosherType | null;
   tagIds: string[]; // recipe must have ALL of them
   bookId: string | null;
+  kitchenId: string | null;
 };
 
 export type RecipeCard = {
   id: string;
+  group_id: string;
   title: string; // in the site's language when translated
   language: "he" | "en"; // of the title shown
   translated: boolean;
@@ -59,9 +61,10 @@ export async function listRecipes(filters: RecipeFilters, locale: Locale): Promi
 
   let query = supabase
     .from("active_recipes")
-    .select("id, title, language, kosher_type, cookbook_id")
+    .select("id, group_id, title, language, kosher_type, cookbook_id")
     .order("created_at", { ascending: false });
   if (filters.kosher) query = query.eq("kosher_type", filters.kosher);
+  if (filters.kitchenId) query = query.eq("group_id", filters.kitchenId);
   if (filters.bookId) query = query.eq("cookbook_id", filters.bookId);
 
   // Covers and book titles: fetched whole (RLS keeps it to her groups) rather
@@ -100,6 +103,7 @@ export async function listRecipes(filters: RecipeFilters, locale: Locale): Promi
     const other = translatedTitle(r);
     return {
       id: r.id,
+      group_id: r.group_id,
       title: other ?? r.title,
       language: other === undefined ? r.language : locale,
       translated: other !== undefined,
@@ -116,6 +120,7 @@ export async function listRecipes(filters: RecipeFilters, locale: Locale): Promi
 export type RecipeDetails = {
   id: string;
   group_id: string;
+  created_by: string | null; // who added it (edit rights: her + the kitchen's managers)
   title: string;
   description: string | null;
   language: "he" | "en";
@@ -158,7 +163,7 @@ export const getRecipe = cache(async (id: string): Promise<RecipeDetails | null>
     supabase
       .from("active_recipes")
       .select(
-        "id, group_id, title, description, language, kosher_type, yield_text, servings, prep_minutes, cook_minutes, total_minutes, notes, cookbook_id, page_number, source_note",
+        "id, group_id, created_by, title, description, language, kosher_type, yield_text, servings, prep_minutes, cook_minutes, total_minutes, notes, cookbook_id, page_number, source_note",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -237,6 +242,8 @@ export const getRecipe = cache(async (id: string): Promise<RecipeDetails | null>
 // ---------------------------------------------------------------------
 export type TrashedRecipe = {
   id: string;
+  group_id: string;
+  created_by: string | null;
   title: string;
   language: "he" | "en";
   daysLeft: number; // before it is deleted for good
@@ -247,7 +254,7 @@ export async function listTrash(locale: Locale): Promise<TrashedRecipe[]> {
   const [{ data, error }, translations] = await Promise.all([
     supabase
       .from("recipes")
-      .select("id, title, language, deleted_at")
+      .select("id, group_id, created_by, title, language, deleted_at")
       .not("deleted_at", "is", null)
       .order("deleted_at", { ascending: false }),
     translatedTitles(locale),
@@ -258,6 +265,8 @@ export async function listTrash(locale: Locale): Promise<TrashedRecipe[]> {
     const other = r.language === locale ? undefined : translations.get(r.id);
     return {
     id: r.id,
+    group_id: r.group_id,
+    created_by: r.created_by,
     title: other ?? r.title,
     language: other === undefined ? r.language : locale,
     daysLeft: trashDaysLeft(r.deleted_at as string, now),

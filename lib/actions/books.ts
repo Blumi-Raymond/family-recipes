@@ -12,9 +12,12 @@ function refreshAll() {
   revalidatePath("/[lang]", "layout");
 }
 
-// id = null -> new cookbook
-export async function saveCookbook(id: string | null, input: CookbookInput): Promise<ActionResult> {
+// id = null -> new cookbook, in kitchen groupId (missing = her own kitchen).
+// The database checks she is a member there, and that the cover is in that
+// kitchen's folder.
+export async function saveCookbook(id: string | null, input: CookbookInput, groupId?: string): Promise<ActionResult> {
   if (id !== null && !isUuid(id)) return { ok: false, error: "notFound" };
+  if (groupId !== undefined && !isUuid(groupId)) return { ok: false, error: "generic" };
   const parsed = cookbookSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: "summary", fieldErrors: toFieldErrors(parsed.error) };
@@ -30,7 +33,11 @@ export async function saveCookbook(id: string | null, input: CookbookInput): Pro
   const supabase = await createClient();
   const { data, error } = id
     ? await supabase.from("cookbooks").update(values).eq("id", id).select("id").maybeSingle()
-    : await supabase.from("cookbooks").insert(values).select("id").single();
+    : await supabase
+        .from("cookbooks")
+        .insert({ ...values, group_id: groupId }) // undefined = her own kitchen (the default)
+        .select("id")
+        .single();
 
   if (error) {
     console.error("saveCookbook error:", error.code, error.message);

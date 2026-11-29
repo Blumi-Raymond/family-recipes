@@ -2,7 +2,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState, PageHeader } from "@/components/ui";
+import { getUserId } from "@/lib/auth/current-user";
+import { getKitchens } from "@/lib/data/kitchens";
 import { listTrash } from "@/lib/data/recipes";
+import { canEdit, hasSeveralKitchens, kitchenName } from "@/lib/family/kitchens";
 import { dirOf, fmt } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { RestoreButton } from "./restore-button";
@@ -15,7 +18,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function TrashList() {
   const { locale, t } = await getI18n();
-  const recipes = await listTrash(locale);
+  const [recipes, kitchens, userId] = await Promise.all([listTrash(locale), getKitchens(), getUserId()]);
+  // Family recipes in the trash are seen by everyone in the family; only who
+  // added the recipe or a manager may restore it (the database checks again)
+  const kitchenOf = new Map(kitchens.map((k) => [k.id, kitchenName(k, t.family.personalKitchen)]));
+  const showKitchen = hasSeveralKitchens(kitchens);
   if (recipes.length === 0) {
     return <EmptyState title={t.trash.emptyTitle} text={t.trash.emptyText} />;
   }
@@ -35,9 +42,14 @@ async function TrashList() {
                   : days === 1
                     ? t.trash.daysLeftOne
                     : fmt(t.trash.daysLeftOther, { n: days })}
+                {showKitchen && <> · {kitchenOf.get(r.group_id)}</>}
               </span>
             </div>
-            <RestoreButton id={r.id} />
+            {canEdit({ groupId: r.group_id, authorId: r.created_by }, userId, kitchens) ? (
+              <RestoreButton id={r.id} />
+            ) : (
+              <span className="shrink-0 text-[13px] text-ink-faint">{t.family.restoreByOthers}</span>
+            )}
           </li>
         );
       })}

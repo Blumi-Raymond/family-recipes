@@ -18,6 +18,7 @@ export type ScanPage = {
 };
 
 export type ScanPages = {
+  groupId: string; // the kitchen of the pages (a recipe from them is saved there)
   pages: ScanPage[]; // in reading order
   cookbook: { id: string; title: string } | null;
 };
@@ -28,12 +29,13 @@ export async function getScanPages(ids: string[]): Promise<ScanPages | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("source_pages")
-    .select("id, image_path, cookbook_id")
+    .select("id, image_path, cookbook_id, group_id")
     .in("id", ids);
   if (error) fail("getScanPages", error);
 
   const rows = inOrder(data, (row) => row.id, ids);
-  if (!rows) return null;
+  // All the pages of one scan are in one kitchen
+  if (!rows || rows.some((row) => row.group_id !== rows[0].group_id)) return null;
 
   // Pages created together share one cookbook; the first page decides
   const cookbookId = rows[0].cookbook_id;
@@ -49,6 +51,7 @@ export async function getScanPages(ids: string[]): Promise<ScanPages | null> {
   if (book.error) fail("getScanPages.cookbook", book.error);
 
   return {
+    groupId: rows[0].group_id,
     pages: rows.map((row) => ({
       id: row.id,
       imagePath: row.image_path,

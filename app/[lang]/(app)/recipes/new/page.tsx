@@ -3,7 +3,9 @@ import { Suspense } from "react";
 import { FormSkeleton } from "@/components/skeletons";
 import { LinkButton, PageHeader } from "@/components/ui";
 import { localePath } from "@/lib/i18n/config";
-import { getPersonalGroupId, getTags } from "@/lib/data/common";
+import { getTags } from "@/lib/data/common";
+import { getKitchens } from "@/lib/data/kitchens";
+import { defaultKitchenId } from "@/lib/family/kitchens";
 import { listCookbookOptions } from "@/lib/data/cookbooks";
 import { getI18n } from "@/lib/i18n/server";
 import { RecipeForm } from "../recipe-form";
@@ -16,16 +18,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // ?book=<id> opens the form with that cookbook already chosen
 async function NewRecipe({ searchParams }: PageProps<"/[lang]/recipes/new">) {
-  const [{ book }, groupId, books, tags] = await Promise.all([
+  const [{ book }, kitchens, books, tags] = await Promise.all([
     searchParams,
-    getPersonalGroupId(),
+    getKitchens(),
     listCookbookOptions(),
     getTags(),
   ]);
+  const groupId = defaultKitchenId(kitchens);
+  if (!groupId) throw new Error("No kitchen for this user");
   return (
     <RecipeForm
       recipe={null}
       groupId={groupId}
+      kitchens={kitchens}
       books={books}
       tags={tags}
       initialBookId={typeof book === "string" ? book : undefined}

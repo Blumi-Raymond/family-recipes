@@ -41,6 +41,9 @@ export const stepSchema = z.object({
 
 export const recipeSchema = z.object({
   id: uuid.nullable(),
+  // A NEW recipe: the kitchen it goes to (missing = her own kitchen).
+  // Ignored when editing — moving is a separate action.
+  group_id: uuid.nullable().optional(),
   title: requiredText(200),
   description: optionalText(2000),
   language: contentLanguage,

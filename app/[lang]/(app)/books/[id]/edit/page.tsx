@@ -3,10 +3,17 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/skeletons";
 import { PageHeader } from "@/components/ui";
+import { getUserId } from "@/lib/auth/current-user";
 import { getCookbook } from "@/lib/data/cookbooks";
+import { getKitchens } from "@/lib/data/kitchens";
+import { canEdit } from "@/lib/family/kitchens";
 import { getI18n } from "@/lib/i18n/server";
 import { BookForm } from "../../book-form";
+import { MoveBook } from "./move-book";
 import { Reveal } from "@/components/reveal";
+
+// Moving a whole book copies all its photos first: allow it time
+export const maxDuration = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -15,9 +22,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function EditBook({ params }: PageProps<"/[lang]/books/[id]/edit">) {
   const { id } = await params;
-  const book = await getCookbook(id);
+  const [book, kitchens, userId] = await Promise.all([getCookbook(id), getKitchens(), getUserId()]);
   if (!book) notFound();
-  return <BookForm initial={book} groupId={book.group_id} />;
+  // Only who added it or a manager of its kitchen (the database checks again)
+  if (!canEdit({ groupId: book.group_id, authorId: book.created_by }, userId, kitchens)) notFound();
+  return (
+    <>
+      <BookForm initial={book} groupId={book.group_id} />
+      <MoveBook bookId={book.id} targets={kitchens.filter((k) => k.id !== book.group_id)} />
+    </>
+  );
 }
 
 export default async function EditBookPage(props: PageProps<"/[lang]/books/[id]/edit">) {

@@ -6,17 +6,20 @@ import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { Chip, Select } from "@/components/ui";
 import type { Tag } from "@/lib/data/common";
 import { useI18n } from "@/lib/i18n/client";
-import { filtersToQuery, hasFilters, type Filters } from "@/lib/recipes/filters";
+import { kitchenName, type Kitchen } from "@/lib/family/kitchens";
+import { filtersToQuery, hasFilters, NO_FILTERS, type Filters } from "@/lib/recipes/filters";
 
 export function RecipeBrowser({
   filters,
   tags,
-  books,
+  books: allBooks,
+  kitchens,
   children,
 }: {
   filters: Filters; // from the URL
   tags: Tag[];
-  books: { id: string; title: string }[];
+  books: { id: string; title: string; group_id: string }[];
+  kitchens: Kitchen[]; // the "kitchen" filter shows when she has 2+
   children: ReactNode; // the list (server-rendered)
 }) {
   const { locale, t } = useI18n();
@@ -25,6 +28,8 @@ export function RecipeBrowser({
   const [pending, startTransition] = useTransition();
   const [q, setQ] = useState(filters.q);
   const [showTags, setShowTags] = useState(filters.tagIds.length > 0);
+  // One kitchen chosen: only its books
+  const books = filters.kitchenId ? allBooks.filter((b) => b.group_id === filters.kitchenId) : allBooks;
 
   // The search text we last sent to the URL, and the URL's text we last saw.
   // If the URL's text changes for another reason (Back button, a tag link),
@@ -143,7 +148,7 @@ export function RecipeBrowser({
               type="button"
               onClick={() => {
                 setQ("");
-                go({ q: "", kosher: null, tagIds: [], bookId: null });
+                go(NO_FILTERS);
               }}
               aria-hidden={!hasFilters(filters)}
               tabIndex={hasFilters(filters) ? 0 : -1}
@@ -156,23 +161,50 @@ export function RecipeBrowser({
               {t.list.clear}
             </button>
           </div>
-          {books.length > 0 && (
-            <div className="w-full sm:w-64">
-              <Select
-                id="book-filter"
-                label={t.list.book}
-                value={filters.bookId ?? ""}
-                onChange={(e) => go({ ...filters, bookId: e.target.value || null })}
-              >
-                <option value="">{t.list.allBooks}</option>
-                {books.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.title}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          )}
+          <div className="flex w-full flex-wrap gap-4 sm:w-auto">
+            {kitchens.length > 1 && (
+              <div className="w-full sm:w-56">
+                <Select
+                  id="kitchen-filter"
+                  label={t.family.kitchen}
+                  value={filters.kitchenId ?? ""}
+                  onChange={(e) => {
+                    const kitchenId = e.target.value || null;
+                    // The chosen book stays only if it's in that kitchen
+                    const bookId =
+                      kitchenId && filters.bookId && !allBooks.some((b) => b.id === filters.bookId && b.group_id === kitchenId)
+                        ? null
+                        : filters.bookId;
+                    go({ ...filters, kitchenId, bookId });
+                  }}
+                >
+                  <option value="">{t.family.allKitchens}</option>
+                  {kitchens.map((k) => (
+                    <option key={k.id} value={k.id}>
+                      {kitchenName(k, t.family.personalKitchen)}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
+            {books.length > 0 && (
+              <div className="w-full sm:w-64">
+                <Select
+                  id="book-filter"
+                  label={t.list.book}
+                  value={filters.bookId ?? ""}
+                  onChange={(e) => go({ ...filters, bookId: e.target.value || null })}
+                >
+                  <option value="">{t.list.allBooks}</option>
+                  {books.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.title}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Tags */}

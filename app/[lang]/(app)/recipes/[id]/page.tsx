@@ -17,6 +17,10 @@ import { getI18n } from "@/lib/i18n/server";
 import { formatMinutes } from "@/lib/recipes/format";
 import { formatQuantity } from "@/lib/recipes/quantity";
 import { TrashButton } from "./trash-button";
+import { MoveRecipe } from "./move-recipe";
+import { getUserId } from "@/lib/auth/current-user";
+import { getKitchens, profileNames } from "@/lib/data/kitchens";
+import { canEdit, hasSeveralKitchens, kitchenName } from "@/lib/family/kitchens";
 import { TranslateButton } from "@/components/translate-controls";
 import { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/lib/i18n/config";
@@ -74,8 +78,25 @@ function bySection<T extends { section: string | null }>(items: T[]) {
 
 async function RecipeView({ params, searchParams }: PageProps<"/[lang]/recipes/[id]">) {
   const { id } = await params;
-  const [{ locale, t }, original, tags, query] = await Promise.all([getI18n(), getRecipe(id), getTags(), searchParams]);
+  const [{ locale, t }, original, tags, query, kitchens, userId] = await Promise.all([
+    getI18n(),
+    getRecipe(id),
+    getTags(),
+    searchParams,
+    getKitchens(),
+    getUserId(),
+  ]);
   if (!original) notFound();
+
+  // ---- Whose kitchen, who added it, may she change it ----
+  const kitchen = kitchens.find((k) => k.id === original.group_id);
+  const editable = canEdit({ groupId: original.group_id, authorId: original.created_by }, userId, kitchens);
+  const byOther = original.created_by !== null && original.created_by !== userId;
+  const authorName = byOther ? (await profileNames([original.created_by])).get(original.created_by!) : undefined;
+  const kitchenLine = [
+    kitchen && hasSeveralKitchens(kitchens) ? kitchenName(kitchen, t.family.personalKitchen) : null,
+    authorName ? fmt(t.family.addedBy, { name: authorName }) : null,
+  ].filter(Boolean);
 
   // ---- Translation into the site's language ----
   const foreign = original.language !== locale;
@@ -159,10 +180,12 @@ async function RecipeView({ params, searchParams }: PageProps<"/[lang]/recipes/[
               </span>
             ))}
           </p>
-          <LinkButton href={localePath(locale, `/recipes/${recipe.id}/edit`)} variant="secondary" size="sm">
-            <PencilIcon />
-            {t.common.edit}
-          </LinkButton>
+          {editable && (
+            <LinkButton href={localePath(locale, `/recipes/${recipe.id}/edit`)} variant="secondary" size="sm">
+              <PencilIcon />
+              {t.common.edit}
+            </LinkButton>
+          )}
         </div>
         <h1 {...content} className="font-serif text-[40px] font-normal leading-[1.08] tracking-tight @2xl:text-[56px]">
           {recipe.title}
@@ -173,6 +196,9 @@ async function RecipeView({ params, searchParams }: PageProps<"/[lang]/recipes/[
           </p>
         )}
         <SourceText recipe={recipe} />
+        {kitchenLine.length > 0 && (
+          <p className="text-[13px] tracking-wide text-ink-faint">{kitchenLine.join(" · ")}</p>
+        )}
         {translationLine}
       </header>
 
@@ -264,10 +290,13 @@ async function RecipeView({ params, searchParams }: PageProps<"/[lang]/recipes/[
         </section>
       )}
 
-      {/* ---- Rarely needed: at the end, out of the way ---- */}
-      <div className="flex border-t border-line pt-6">
-        <TrashButton id={recipe.id} />
-      </div>
+      {/* ---- Rarely needed: at the end, out of the way (only for who may change it) ---- */}
+      {editable && (
+        <div className="flex flex-wrap items-start gap-x-8 gap-y-4 border-t border-line pt-6">
+          <TrashButton id={recipe.id} />
+          <MoveRecipe recipeId={recipe.id} targets={kitchens.filter((k) => k.id !== recipe.group_id)} />
+        </div>
+      )}
     </article>
   );
 
@@ -285,8 +314,8 @@ async function RecipeView({ params, searchParams }: PageProps<"/[lang]/recipes/[
             title={recipe.title}
             lang={recipe.language}
             text={t.recipe.noPhotoYet}
-            action={t.recipe.addPhoto}
-            href={localePath(locale, `/recipes/${recipe.id}/edit`)}
+            action={editable ? t.recipe.addPhoto : undefined}
+            href={editable ? localePath(locale, `/recipes/${recipe.id}/edit`) : undefined}
           />
         )}
       </aside>

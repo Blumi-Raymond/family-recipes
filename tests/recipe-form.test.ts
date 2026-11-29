@@ -58,7 +58,7 @@ test("loading and saving again keeps headings (including back to 'no heading')",
     section, quantity: 1, quantity_max: null, unit: null, name, note: null, is_optional: false, original_text: `orig ${name}`,
   });
   const recipe: RecipeDetails = {
-    id: G, group_id: G, title: "Cake", description: null, language: "en", kosher_type: "pareve",
+    id: G, group_id: G, created_by: null, title: "Cake", description: null, language: "en", kosher_type: "pareve",
     yield_text: null, servings: null, prep_minutes: null, cook_minutes: null, total_minutes: null,
     notes: null, cookbook_id: null, page_number: null, source_note: null, book: null,
     ingredients: [ing("a", null), ing("b", "Dough"), ing("c", "Dough"), ing("d", null), ing("e", "Top")],

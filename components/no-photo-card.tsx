@@ -14,8 +14,8 @@ export function NoPhotoCard({
   title: string;
   lang: Locale;
   text: string;
-  action: string;
-  href: string;
+  action?: string; // "add a photo" — only for who may edit the recipe
+  href?: string;
 }) {
   const letter = title.trim().charAt(0);
   return (
@@ -30,9 +30,11 @@ export function NoPhotoCard({
       </span>
       <p className="flex flex-col items-center gap-1 text-[14px] text-ink-faint">
         {text}
-        <Link href={href} className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
-          {action}
-        </Link>
+        {action && href && (
+          <Link href={href} className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+            {action}
+          </Link>
+        )}
       </p>
     </div>
   );

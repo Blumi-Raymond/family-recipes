@@ -43,8 +43,10 @@ export async function updateSession(request: NextRequest, locale: Locale | null)
   const lang = locale ?? defaultLocale;
   const loginPath = localePath(lang, "/login");
   const signupPath = localePath(lang, "/signup");
-  // Pages anyone can open, logged in or not
-  const isPublic = path === loginPath || path === signupPath || locale === null;
+  // Pages anyone can open, logged in or not (an invite link shows which
+  // family invited her before she logs in)
+  const isPublic =
+    path === loginPath || path === signupPath || path.startsWith(localePath(lang, "/join/")) || locale === null;
 
   // A redirect that keeps any refreshed session cookies
   const redirectTo = (pathname: string, next?: string) => {

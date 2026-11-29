@@ -22,9 +22,11 @@ export function LoginForm({
     email: initialEmail,
   });
 
-  const signupHref =
-    localePath(locale, "/signup") +
-    (state.email ? `?email=${encodeURIComponent(state.email)}` : "");
+  // Keeps "next" (e.g. an invite link), so after signing up she comes back to it
+  const signupQuery = new URLSearchParams();
+  if (state.email) signupQuery.set("email", state.email);
+  if (next) signupQuery.set("next", next);
+  const signupHref = localePath(locale, "/signup") + (signupQuery.size ? `?${signupQuery}` : "");
   // Email/password are typed left-to-right; in Hebrew keep them aligned right
   const ltrField = locale === "he" ? "text-right" : "";
 

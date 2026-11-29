@@ -81,6 +81,7 @@ export async function signUp(
   formData: FormData,
 ): Promise<AuthFormState> {
   const locale = await actionLocale(formData);
+  const next = safeNext(formData.get("next"), localePath(locale));
   const name = text(formData, "name");
   const email = text(formData, "email").toLowerCase();
   const password = formData.get("password");
@@ -104,7 +105,7 @@ export async function signUp(
     email,
     password,
     options: {
-      emailRedirectTo: `${await siteOrigin()}/auth/callback?next=${encodeURIComponent(localePath(locale))}`,
+      emailRedirectTo: `${await siteOrigin()}/auth/callback?next=${encodeURIComponent(next)}`,
       // The database trigger handle_new_user() copies this into profiles.display_name
       data: { full_name: name },
     },
@@ -112,7 +113,7 @@ export async function signUp(
   if (error) return { error: authErrorKey(error), email, name };
 
   // "Confirm email" is OFF in Supabase -> she is logged in already
-  if (data.session) redirect(localePath(locale));
+  if (data.session) redirect(next);
 
   // "Confirm email" is still ON in Supabase -> an email was sent
   return { checkEmail: true, email };

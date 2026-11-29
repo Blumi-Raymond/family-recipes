@@ -6,6 +6,8 @@ import { fail } from "./common";
 
 export type CookbookSummary = {
   id: string;
+  group_id: string;
+  created_by: string | null;
   title: string;
   author: string | null;
   language: "he" | "en";
@@ -16,6 +18,7 @@ export type CookbookSummary = {
 export type Cookbook = {
   id: string;
   group_id: string;
+  created_by: string | null;
   title: string;
   author: string | null;
   language: "he" | "en";
@@ -23,10 +26,13 @@ export type Cookbook = {
   cover_image_path: string | null;
 };
 
-// For dropdowns (recipe form, filters)
-export async function listCookbookOptions(): Promise<{ id: string; title: string }[]> {
+export type CookbookOption = { id: string; title: string; group_id: string };
+
+// For dropdowns (recipe form, scan, filters) — books of all her kitchens;
+// the forms show only the chosen kitchen's books
+export async function listCookbookOptions(): Promise<CookbookOption[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("cookbooks").select("id, title").order("title");
+  const { data, error } = await supabase.from("cookbooks").select("id, title, group_id").order("title");
   if (error) fail("listCookbookOptions", error);
   return data;
 }
@@ -34,7 +40,7 @@ export async function listCookbookOptions(): Promise<{ id: string; title: string
 export async function listCookbooks(): Promise<CookbookSummary[]> {
   const supabase = await createClient();
   const [books, recipes] = await Promise.all([
-    supabase.from("cookbooks").select("id, title, author, language, cover_image_path").order("title"),
+    supabase.from("cookbooks").select("id, group_id, created_by, title, author, language, cover_image_path").order("title"),
     supabase.from("active_recipes").select("cookbook_id").not("cookbook_id", "is", null),
   ]);
   if (books.error) fail("listCookbooks", books.error);
@@ -48,6 +54,8 @@ export async function listCookbooks(): Promise<CookbookSummary[]> {
 
   return books.data.map((b) => ({
     id: b.id,
+    group_id: b.group_id,
+    created_by: b.created_by,
     title: b.title,
     author: b.author,
     language: b.language,
@@ -62,7 +70,7 @@ export async function getCookbook(id: string): Promise<(Cookbook & { coverUrl: s
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("cookbooks")
-    .select("id, group_id, title, author, language, notes, cover_image_path")
+    .select("id, group_id, created_by, title, author, language, notes, cover_image_path")
     .eq("id", id)
     .maybeSingle();
   if (error) fail("getCookbook", error);

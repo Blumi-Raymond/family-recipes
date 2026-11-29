@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/skeletons";
 import { LinkButton, PageHeader } from "@/components/ui";
-import { getPersonalGroupId, getTags } from "@/lib/data/common";
+import { getTags } from "@/lib/data/common";
 import { listCookbookOptions } from "@/lib/data/cookbooks";
 import { getDirectScanStatus, getScanDraft, getScanPages } from "@/lib/data/scan";
 import { localePath } from "@/lib/i18n/config";
@@ -30,11 +30,10 @@ async function Review({ searchParams }: PageProps<"/[lang]/scan/review">) {
   const { pages: param } = await searchParams;
   const ids = parsePageIds(param);
   if (!ids) notFound();
-  const [scan, draft, direct, groupId, books, tags] = await Promise.all([
+  const [scan, draft, direct, books, tags] = await Promise.all([
     getScanPages(ids),
     getScanDraft(ids),
     getDirectScanStatus(),
-    getPersonalGroupId(),
     listCookbookOptions(),
     getTags(),
   ]);
@@ -45,7 +44,7 @@ async function Review({ searchParams }: PageProps<"/[lang]/scan/review">) {
       pageIds={ids}
       pages={scan.pages.map((p) => ({ id: p.id, url: p.url }))}
       cookbook={scan.cookbook}
-      groupId={groupId}
+      groupId={scan.groupId}
       books={books}
       tags={tags}
       draft={draft}
