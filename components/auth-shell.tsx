@@ -44,15 +44,15 @@ export async function AuthShell({
 
   return (
     <div className="flex flex-1">
-      <main className="flex min-w-0 flex-1 flex-col px-6 py-10 sm:px-12 lg:px-[72px] lg:py-12">
+      <main className="flex min-w-0 flex-1 flex-col px-6 py-10 sm:px-12 lg:px-[72px] lg:py-12 short:py-5 lg:short:py-6">
         <div className="flex items-center justify-between gap-4">
           <Logo name={t.meta.siteName} />
           <LanguageSwitch />
         </div>
-        <div className="flex flex-1 items-center justify-center py-12">
-          <div className="flex w-full max-w-[380px] flex-col gap-7">
+        <div className="flex flex-1 items-center justify-center py-12 short:py-5">
+          <div className="flex w-full max-w-[380px] flex-col gap-7 short:gap-5">
             <div className="flex flex-col gap-2">
-              <h1 className="font-serif text-[40px] font-normal leading-[1.1] tracking-tight">{title}</h1>
+              <h1 className="font-serif text-[40px] font-normal short:text-[34px] leading-[1.1] tracking-tight">{title}</h1>
               <p className="text-[15px] text-ink-soft">{subtitle}</p>
             </div>
             {children}
@@ -63,12 +63,12 @@ export async function AuthShell({
         </Link>
       </main>
 
-      <aside className="m-4 hidden min-w-0 flex-1 flex-col justify-between rounded-[28px] border border-line bg-surface/70 p-16 lg:flex">
+      <aside className="m-4 hidden min-w-0 flex-1 flex-col justify-between rounded-[28px] border border-line bg-surface/70 p-16 short:p-10 lg:flex">
         <span className="text-[13px] tracking-[0.14em] text-gold">
           {t.authShell.tagline}
         </span>
         <div className="flex flex-col gap-5">
-          <p className="font-serif text-[56px] font-normal leading-[1.06] tracking-tight xl:text-[64px]">
+          <p className="font-serif text-[56px] font-normal leading-[1.06] tracking-tight xl:text-[64px] short:text-[48px] xl:short:text-[52px]">
             {t.authShell.headline1}
             <br />
             <span className="text-gold">{t.authShell.headline2}</span>

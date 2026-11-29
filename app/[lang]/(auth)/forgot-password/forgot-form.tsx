@@ -16,11 +16,11 @@ export function ForgotForm({ initialEmail, badLink }: { initialEmail: string; ba
   const ltrField = locale === "he" ? "text-right" : "";
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-7 short:gap-5">
       {/* Shown until she asks again, so it doesn't sit above "we sent you a link" */}
       {badLink && !state.sent && !state.error && <Alert>{t.forgot.noticeLink}</Alert>}
 
-      <form action={action} className="flex flex-col gap-[18px]">
+      <form action={action} className="flex flex-col gap-[18px] short:gap-3.5">
         <input type="hidden" name="lang" value={locale} />
         <Field
           id="email"

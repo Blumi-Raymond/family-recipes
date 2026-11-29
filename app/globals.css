@@ -1,6 +1,13 @@
 @import "tailwindcss";
 
 /*
+ * short: screens with little height (a laptop, a zoomed browser).
+ * The login / sign-up frame tightens its spacing there so the whole
+ * form fits without scrolling.
+ */
+@custom-variant short (@media (max-height: 860px));
+
+/*
  * Cursor (29.11): Tailwind's reset gives buttons the plain arrow. Everything
  * you can click shows the hand; things that are off show "not allowed".
  * Exceptions in the component itself: zoom-in on a photo that enlarges,

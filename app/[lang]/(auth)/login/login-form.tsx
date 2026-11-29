@@ -36,13 +36,13 @@ export function LoginForm({
   const ltrField = locale === "he" ? "text-right" : "";
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-7 short:gap-5">
       {notice && <Alert>{notice === "link" ? t.login.noticeLink : t.login.noticeGoogle}</Alert>}
 
       <GoogleButton next={next} />
       <Divider>{t.auth.or}</Divider>
 
-      <form action={action} className="flex flex-col gap-[18px]">
+      <form action={action} className="flex flex-col gap-[18px] short:gap-3.5">
         <input type="hidden" name="lang" value={locale} />
         <input type="hidden" name="next" value={next} />
         <Field
