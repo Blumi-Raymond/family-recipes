@@ -81,10 +81,10 @@ export function UserRow({ user: u }: { user: AdminUser }) {
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <bdi className="font-serif text-[20px] leading-tight">{name}</bdi>
-              {u.is_admin && <Badge>{t.nav.admin}</Badge>}
+              {u.is_admin && <Badge>{t.admin.adminBadge}</Badge>}
             </div>
             {u.display_name && (
-              <bdi dir="ltr" className="text-start text-sm text-ink-soft">
+              <bdi dir="ltr" className="self-start text-sm text-ink-soft">
                 {u.email}
               </bdi>
             )}

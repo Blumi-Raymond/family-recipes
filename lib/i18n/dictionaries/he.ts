@@ -426,6 +426,7 @@ const he = {
 
   admin: {
     title: "ניהול",
+    adminBadge: "מנהל",
     tabs: { users: "משתמשות", usage: "שימוש ועלויות", tags: "תוויות", storage: "אחסון", family: "הזמנות למשפחה" },
     setupTitle: "הגדרות השרת",
     keyOn: "מפתח לסריקה ולתרגום: מוגדר",

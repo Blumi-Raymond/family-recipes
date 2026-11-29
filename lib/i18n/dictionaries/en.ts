@@ -408,6 +408,7 @@ const en: Dictionary = {
 
   admin: {
     title: "Admin",
+    adminBadge: "Admin",
     tabs: { users: "Users", usage: "Usage & costs", tags: "Tags", storage: "Storage", family: "Family invites" },
     setupTitle: "Server setup",
     keyOn: "Key for scanning and translation: set",
