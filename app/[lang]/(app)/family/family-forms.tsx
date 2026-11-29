@@ -391,7 +391,7 @@ function SuccessorDialog({
                 className="outline-none"
                 data-autofocus={i === 0 ? true : undefined}
               />
-              <span dir="auto" className="truncate">
+              <span className="truncate">
                 {m.name}
               </span>
             </label>

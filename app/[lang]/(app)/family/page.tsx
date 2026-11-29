@@ -56,11 +56,11 @@ function FamilyRow({ family, locale, t }: { family: FamilyDetails; locale: Local
       }
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span dir="auto" className="truncate font-serif text-[19px] leading-snug">
+        <span className="truncate font-serif text-[19px] leading-snug">
           {name}
         </span>
         <span className="text-[13px] text-ink-faint">{familySummary(family, t)}</span>
-        <span dir="auto" className="truncate text-[13px] text-ink-faint">
+        <span className="truncate text-[13px] text-ink-faint">
           {memberNames(family, t)}
           {open > 0 && <> · {plural(open, t.family.openLinksOne, t.family.openLinksOther)}</>}
         </span>

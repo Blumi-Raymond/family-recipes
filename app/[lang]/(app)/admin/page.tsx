@@ -85,7 +85,7 @@ async function Families({ locale, t }: SectionProps) {
       <ul className={list}>
         {families.map((f) => (
           <li key={f.group_id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-4">
-            <span dir="auto" className="font-medium">
+            <span className="font-medium">
               {f.name}
             </span>
             <span className={meta}>

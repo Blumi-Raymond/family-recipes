@@ -48,7 +48,7 @@ function FamilyView({ family, locale, t }: { family: FamilyDetails; locale: Loca
   return (
     <>
       <PageHeader
-        title={<span dir="auto">{name}</span>}
+        title={<bdi>{name}</bdi>}
         subtitle={familySummary(family, t)}
         actions={
           <FamilyMenu
@@ -88,7 +88,7 @@ function FamilyView({ family, locale, t }: { family: FamilyDetails; locale: Loca
               <li key={m.user_id} className="flex items-center justify-between gap-4 rounded-photo border border-line bg-surface/60 px-5 py-4 sm:px-6">
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span dir="auto" className="min-w-0 max-w-full truncate font-serif text-[19px] leading-snug">
+                    <span className="min-w-0 max-w-full truncate font-serif text-[19px] leading-snug">
                       {m.display_name}
                     </span>
                     {m.is_me && <span className={meta}>({t.family.you})</span>}

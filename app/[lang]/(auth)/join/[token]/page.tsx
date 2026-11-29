@@ -57,7 +57,7 @@ async function Invite({ params, searchParams }: PageProps<"/[lang]/join/[token]"
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <p dir="auto" className="font-serif text-[26px] font-normal leading-tight">
+        <p className="font-serif text-[26px] font-normal leading-tight">
           {family}
         </p>
         <p className="text-[15px] leading-relaxed text-ink-soft">{invitation}</p>
