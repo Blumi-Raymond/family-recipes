@@ -59,8 +59,9 @@ export async function updateSession(request: NextRequest, locale: Locale | null)
   // --- Not logged in ---
   if (!userId) {
     if (isPublic) return response;
-    const next = path === localePath(lang) ? undefined : path + request.nextUrl.search;
-    return redirectTo(loginPath, next);
+    // After logging in she always lands on the home page (Blumi, 29.11) —
+    // not on the page she was trying to open
+    return redirectTo(loginPath);
   }
 
   // --- Logged in ---
