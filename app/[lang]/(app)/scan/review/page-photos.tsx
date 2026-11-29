@@ -50,7 +50,7 @@ export function PagePhotos({ pages, cookbookTitle }: { pages: ReviewPage[]; cook
               className={
                 "h-9 rounded-field px-3 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand/40 " +
                 (i === current
-                  ? "bg-brand-tint font-semibold text-brand-dark"
+                  ? "bg-brand-tint font-medium text-brand-dark"
                   : "font-medium text-ink-soft hover:bg-brand-tint hover:text-ink")
               }
             >

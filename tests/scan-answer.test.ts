@@ -399,3 +399,21 @@ test("prompt: tells the chat how to write quotes inside texts", () => {
   assert.ok(prompt.includes("ק״ג"));
   assert.ok(prompt.includes('as \\".'));
 });
+
+test("paste: a sentence with braces after the answer, and true/false in a text field, are fine", () => {
+  const answer = JSON.stringify({ status: "ok", message: "", unreadable_parts: "", recipes: [{ title: "עוגה", servings: true }] });
+  const after = parseScanAnswer(`הנה התשובה: ${answer} אם צריך עוד {משהו} אפשר לשאול.`);
+  assert.equal(after.ok, true);
+  if (after.ok) {
+    assert.equal(after.answer.recipes[0].title, "עוגה");
+    assert.equal(after.answer.recipes[0].servings, "");
+  }
+  // Hebrew quote marks inside a text, with text after the answer
+  const quotes = parseScanAnswer('{"status":"ok","recipes":[{"title":"עוגה","yield_text":"1 ק"ג"}]} תודה {:)}');
+  assert.equal(quotes.ok, true);
+  if (quotes.ok) assert.equal(quotes.answer.recipes[0].yield_text, '1 ק"ג');
+  // A very long text is cut, not the whole answer lost
+  const long = parseScanAnswer(JSON.stringify({ status: "ok", recipes: [{ title: "x", notes: "a".repeat(20000) }] }));
+  assert.equal(long.ok, true);
+  if (long.ok) assert.equal(long.answer.recipes[0].notes.length, 10000);
+});

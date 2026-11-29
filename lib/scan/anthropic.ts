@@ -38,6 +38,7 @@ export type ScanErrorCode =
   | "timeout"
   | "network"
   | "too_large" // the photos are too big for one request
+  | "image" // the service could not use a page photo (broken, wrong size)
   | "model" // no usable model was found
   | "truncated" // the answer was cut at MAX_OUTPUT_TOKENS
   | "refused"
@@ -206,8 +207,10 @@ export async function scanWithClaude(options: ScanCallOptions): Promise<ScanCall
         return fail(status === 429 ? "rate_limited" : "overloaded", detail);
       }
       if (status === 401 || status === 403) return fail(isBilling(message) ? "billing" : "auth", detail);
-      if (status === 413) return fail("too_large", detail);
+      if (status === 413 || isTooLarge(message)) return fail("too_large", detail);
       if (isBilling(message)) return fail("billing", detail);
+      // A photo it can't use: sending again (with or without the shape) won't help
+      if (status === 400 && isBadImage(message)) return fail("image", detail);
 
       // The model doesn't exist (any more): find the newest of its family
       if ((status === 404 || mentionsModel(message)) && !modelLookedUp) {
@@ -267,6 +270,10 @@ async function readError(res: Response): Promise<ApiError> {
   return { status: res.status, type, message, retryAfter: Number.isFinite(header) && header > 0 ? header : null };
 }
 
+const isTooLarge = (message: string) =>
+  /prompt is too long|request (is )?too large|exceeds? .*(maximum|limit)|too many total|maximum (allowed )?size/i.test(message);
+const isBadImage = (message: string) =>
+  /\bimage/i.test(message) && /could not process|invalid|unsupported|dimensions|corrupt|cannot be|failed to/i.test(message);
 const isBilling = (message: string) => /credit balance|billing|spend limit|usage limit/i.test(message);
 const mentionsModel = (message: string) => /\bmodel\b/i.test(message) && /not found|does not exist|not available|deprecated|retired|invalid/i.test(message);
 

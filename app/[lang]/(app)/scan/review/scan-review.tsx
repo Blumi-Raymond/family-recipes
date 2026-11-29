@@ -20,7 +20,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { dirOf, fmt, localePath, plural } from "@/lib/i18n/config";
 import type { RecipeFormState } from "@/lib/recipes/form-state";
 import type { ScanAnswer } from "@/lib/scan/answer";
-import { FREE_ERRORS, type DirectScanError } from "@/lib/scan/direct-errors";
+import type { DirectScanError } from "@/lib/scan/direct-errors";
 import { parseScanAnswer, type ParseResult } from "@/lib/scan/parse";
 import { buildScanPrompt } from "@/lib/scan/prompt";
 import { reasonText, summarizeChecks, type MarkPlace } from "@/lib/scan/review";
@@ -221,7 +221,7 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft, di
   } else if (answer.status !== "ok" || drafts.length === 0) {
     main = (
       <div className="flex flex-col items-start gap-3 rounded-photo bg-brand-tint p-6">
-        <p className="text-[17px] font-semibold">
+        <p className="font-serif text-[24px] leading-tight">
           {answer.status === "unreadable" ? t.scanReview.unreadable : t.scanReview.notRecipe}
         </p>
         {answer.message && <p className="text-[15px] text-ink-soft">{answer.message}</p>}
@@ -245,7 +245,7 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft, di
     main = (
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <h2 className="text-[17px] font-bold tracking-tight">
+          <h2 className="font-serif text-[24px] font-normal leading-tight">
             {unsaved.length === 0
               ? t.scanReview.allSaved
               : savedCount > 0
@@ -269,7 +269,7 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft, di
                 className="flex flex-wrap items-center justify-between gap-3 rounded-photo border border-line px-5 py-4"
               >
                 <div className="flex min-w-0 flex-col gap-0.5">
-                  <span lang={form.language} dir={dirOf(form.language)} className="font-semibold">
+                  <span lang={form.language} dir={dirOf(form.language)} className="font-medium">
                     {form.title || "—"}
                   </span>
                   <span className="text-[13px] text-ink-faint">
@@ -341,7 +341,7 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft, di
       {justSaved && view.kind !== "paste" && (
         <Alert tone="success">
           {t.scanReview.savedNotice}{" "}
-          <Link href={localePath(locale, `/recipes/${justSaved}`)} className="font-semibold underline underline-offset-4">
+          <Link href={localePath(locale, `/recipes/${justSaved}`)} className="font-medium underline underline-offset-4">
             {t.scanReview.viewSaved}
           </Link>
         </Alert>
@@ -417,7 +417,7 @@ function DirectScan({
         return;
       }
       // Every scan that reached the AI counts, even a failed one
-      if (result.ok || !FREE_ERRORS.includes(result.error)) {
+      if (result.ok || result.counted) {
         setLeft((n) => Math.max(0, n - 1));
       }
       if (result.ok) onAnswer(result.answer, result.draftId);
@@ -498,7 +498,7 @@ function PasteSteps({
   const stepNumber = (n: number) => (
     <span
       aria-hidden="true"
-      className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand-dark"
+      className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-tint text-sm font-medium text-brand-dark"
     >
       {n}
     </span>
@@ -515,7 +515,7 @@ function PasteSteps({
         <li className="flex gap-3">
           {stepNumber(1)}
           <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
-            <h3 className="pt-0.5 font-semibold">{t.scanReview.step1}</h3>
+            <h3 className="pt-0.5 font-medium">{t.scanReview.step1}</h3>
             <Button size="sm" block={false} onClick={copyPrompt}>
               {t.scanReview.copy}
             </Button>
@@ -546,14 +546,14 @@ function PasteSteps({
         <li className="flex gap-3">
           {stepNumber(2)}
           <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
-            <h3 className="pt-0.5 font-semibold">{t.scanReview.step2}</h3>
+            <h3 className="pt-0.5 font-medium">{t.scanReview.step2}</h3>
             <p className="max-w-xl text-[15px] text-ink-soft">{t.scanReview.step2Text}</p>
             <div>
               <a
                 href={CHAT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center rounded-field border border-line px-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-tint outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                className="inline-flex h-10 items-center rounded-field border border-line px-4 text-sm font-medium text-ink transition-colors hover:bg-brand-tint outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
               >
                 {t.scanReview.openChat}
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ms-2 rtl:-scale-x-100">
@@ -568,7 +568,7 @@ function PasteSteps({
         <li className="flex gap-3">
           {stepNumber(3)}
           <form onSubmit={onSubmit} noValidate className="flex min-w-0 flex-1 flex-col items-start gap-3">
-            <h3 className="pt-0.5 font-semibold">{t.scanReview.step3}</h3>
+            <h3 className="pt-0.5 font-medium">{t.scanReview.step3}</h3>
             <div className="w-full">
               <TextArea
                 id="scan-answer"
@@ -636,7 +636,7 @@ function Summary({
       className={`flex flex-col gap-3 rounded-photo p-5 ${items.length ? "bg-notice-tint" : "bg-brand-tint"}`}
     >
       {title ? (
-        <h2 className="text-[17px] font-bold tracking-tight text-notice">{title}</h2>
+        <h2 className="font-serif text-[22px] font-normal leading-tight text-notice">{title}</h2>
       ) : (
         <p className="text-[15px] text-ink-soft">{t.scanReview.summaryNone}</p>
       )}
@@ -651,7 +651,7 @@ function Summary({
           {items.map((item) => {
             const content = (
               <>
-                <span className="font-semibold">{placeName(item.place)}:</span>{" "}
+                <span className="font-medium">{placeName(item.place)}:</span>{" "}
                 {reasonText(item.reason, t.scanReview.reasons)}
               </>
             );

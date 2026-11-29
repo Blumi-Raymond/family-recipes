@@ -65,7 +65,7 @@ async function WaitingBadge() {
   const [{ t }, count] = await Promise.all([getI18n(), countWaitingRecipes()]);
   if (count === 0) return null;
   return (
-    <span className="ms-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-[11px] font-semibold text-white max-[440px]:ms-0.5">
+    <span className="ms-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-[11px] font-medium text-white max-[440px]:ms-0.5">
       <span aria-hidden="true">{count}</span>
       <span className="sr-only">{fmt(t.waiting.navCount, { n: count })}</span>
     </span>

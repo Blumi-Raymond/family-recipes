@@ -150,7 +150,7 @@ export async function runDirectScan(pageIds: string[], deps: DirectScanDeps): Pr
   } catch (e) {
     log(`scan ${scanId}: the API call threw: ${String(e)}`);
     await finish("failed", { errorCode: "crash" });
-    return { ok: false, error: "generic" };
+    return { ok: false, error: "generic", counted: true };
   }
 
   // 4. Record the result
@@ -163,7 +163,7 @@ export async function runDirectScan(pageIds: string[], deps: DirectScanDeps): Pr
       inputTokens: result.inputTokens,
       outputTokens: result.outputTokens,
     });
-    return { ok: false, error: result.error };
+    return { ok: false, error: result.error, counted: true };
   }
 
   const counts = {
@@ -177,7 +177,7 @@ export async function runDirectScan(pageIds: string[], deps: DirectScanDeps): Pr
   if (!parsed.ok) {
     log(`scan ${scanId}: answer not usable (${parsed.error})`);
     await finish("failed", { ...counts, errorCode: "invalid_response", result: { raw: result.text.slice(0, 100_000) } });
-    return { ok: false, error: "invalidResponse" };
+    return { ok: false, error: "invalidResponse", counted: true };
   }
   await finish("succeeded", { ...counts, result: parsed.answer });
 

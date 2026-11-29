@@ -126,9 +126,13 @@ export const ANSWER_JSON_SCHEMA = closed("The result of reading the page photos.
 //    field): those become "" / false / [] and the form shows a "check" mark.
 //    Wrong shapes (not an object, recipes not a list) still fail.
 // ---------------------------------------------------------------------
+// Text fields: null / a missing field / true / false -> "", a number -> its
+// digits; a very long text is cut (not the whole answer lost because of it)
+const MAX_TEXT = 10000;
 const text = z.preprocess(
-  (v) => (v === null || v === undefined ? "" : typeof v === "number" ? String(v) : v),
-  z.string().max(10000).transform((s) => s.trim()),
+  (v) =>
+    v === null || v === undefined || typeof v === "boolean" ? "" : typeof v === "number" ? String(v) : v,
+  z.string().transform((s) => s.trim().slice(0, MAX_TEXT).trim()),
 );
 const flag = z.boolean().catch(false);
 // "Dairy" / " dairy " -> "dairy" (fixed-choice fields)

@@ -101,7 +101,7 @@ export function PhotoPicker({
                 className="aspect-square w-full rounded-photo border border-line"
               />
               {!single && p.is_cover && (
-                <span className="absolute start-2 top-2 rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-white">
+                <span className="absolute start-2 top-2 rounded-full bg-brand px-2.5 py-1 text-xs font-medium text-white">
                   {t.images.cover}
                 </span>
               )}

@@ -71,7 +71,7 @@ export function SignupForm({ initialEmail, next = "" }: { initialEmail: string; 
           <Alert>
             {fmt(t.authErrors[state.error], { min: MIN_PASSWORD })}{" "}
             {state.alreadyRegistered && (
-              <Link href={loginHref} className="font-semibold underline underline-offset-4">
+              <Link href={loginHref} className="font-medium underline underline-offset-4">
                 {t.signup.toLogin}
               </Link>
             )}
@@ -87,7 +87,7 @@ export function SignupForm({ initialEmail, next = "" }: { initialEmail: string; 
         {t.signup.hasAccount}{" "}
         <Link
           href={loginHref}
-          className="font-semibold text-brand underline underline-offset-4 hover:text-brand-dark"
+          className="font-medium text-brand underline underline-offset-4 hover:text-brand-dark"
         >
           {t.signup.toLogin}
         </Link>

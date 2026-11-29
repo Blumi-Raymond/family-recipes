@@ -15,15 +15,6 @@ export type DirectScanError =
 
 export type DirectScanResult =
   | { ok: true; answer: ScanAnswer; draftId: string | null }
-  | { ok: false; error: DirectScanError };
-
-// Errors that happen before the AI is asked: they don't use a scan
-export const FREE_ERRORS: readonly DirectScanError[] = [
-  "notConfigured",
-  "noPermission",
-  "quota",
-  "pages",
-  "photos",
-  "too_large",
-];
+  // counted = the scan had started, so it used one of today's scans
+  | { ok: false; error: DirectScanError; counted?: boolean };
 

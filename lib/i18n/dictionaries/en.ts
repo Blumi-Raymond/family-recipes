@@ -146,6 +146,7 @@ const en: Dictionary = {
 
   list: {
     title: "Recipes",
+    subtitle: "All your recipes, from every kitchen. Search by name and filter by type, book and tags.",
     countOne: "1 recipe",
     countOther: "{n} recipes",
     search: "Search",
@@ -346,6 +347,7 @@ const en: Dictionary = {
       empty: "The scan didn't work. Try again, or continue through a chat with Claude (below).",
       invalidResponse: "The answer wasn't valid. Try again, or continue through a chat with Claude (below).",
       bad_request: "The scan didn't work. Try again, or continue through a chat with Claude (below).",
+      image: "The service couldn't read a page photo. Take it again and start a new scan.",
       generic: "The scan didn't work. Try again in a moment.",
     },
   },
@@ -426,6 +428,7 @@ const en: Dictionary = {
 
   admin: {
     title: "Admin",
+    subtitle: "Users, usage and costs, tags, storage and families — in one place.",
     adminBadge: "Admin",
     tabs: { users: "Users", usage: "Usage & costs", tags: "Tags", storage: "Storage", family: "Families" },
     setupTitle: "Server setup",
@@ -484,6 +487,7 @@ const en: Dictionary = {
       refused: "The service refused",
       empty: "Empty answer",
       bad_request: "The request was rejected",
+      image: "A photo the service didn't accept",
       invalid_response: "Invalid answer",
       mismatch: "The translation didn't fit the recipe",
       save_failed: "Saving failed",

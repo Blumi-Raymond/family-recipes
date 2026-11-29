@@ -48,7 +48,7 @@ async function Admin({ searchParams }: PageProps<"/[lang]/admin">) {
 
   return (
     <div className="flex flex-col">
-      <PageHeader title={t.admin.title} />
+      <PageHeader title={t.admin.title} subtitle={t.admin.subtitle} />
       <nav aria-label={t.admin.title} className="-mt-6 mb-10 flex flex-wrap gap-x-1 gap-y-0">
         {TABS.map((name) => (
           <Link

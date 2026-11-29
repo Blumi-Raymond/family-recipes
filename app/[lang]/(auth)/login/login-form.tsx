@@ -68,7 +68,7 @@ export function LoginForm({
           <Alert>
             {fmt(t.authErrors[state.error], { min: MIN_PASSWORD })}{" "}
             {state.notRegistered && (
-              <Link href={signupHref} className="font-semibold underline underline-offset-4">
+              <Link href={signupHref} className="font-medium underline underline-offset-4">
                 {t.login.toSignup}
               </Link>
             )}
@@ -84,7 +84,7 @@ export function LoginForm({
         {t.login.noAccount}{" "}
         <Link
           href={signupHref}
-          className="font-semibold text-brand underline underline-offset-4 hover:text-brand-dark"
+          className="font-medium text-brand underline underline-offset-4 hover:text-brand-dark"
         >
           {t.login.toSignup}
         </Link>

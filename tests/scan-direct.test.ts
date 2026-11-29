@@ -393,7 +393,7 @@ test("the AI failed: the scan is closed as failed, with what it cost", async () 
   const f = fakeDeps({
     call: async () => ({ ok: false, error: "truncated", model: "claude-sonnet-5-5", inputTokens: 7000, outputTokens: 16000, stopReason: "max_tokens", detail: "cut" }),
   });
-  assert.deepEqual(await runDirectScan([P1, P2], f.deps), { ok: false, error: "truncated" });
+  assert.deepEqual(await runDirectScan([P1, P2], f.deps), { ok: false, error: "truncated", counted: true });
   assert.equal(f.finished[0].status, "failed");
   assert.equal(f.finished[0].errorCode, "truncated");
   assert.equal(f.finished[0].costUsd, 0.174);
@@ -402,7 +402,7 @@ test("the AI failed: the scan is closed as failed, with what it cost", async () 
 
 test("the API call throws (unexpected): still closed as failed", async () => {
   const f = fakeDeps({ call: async () => { throw new Error("boom"); } });
-  assert.deepEqual(await runDirectScan([P1, P2], f.deps), { ok: false, error: "generic" });
+  assert.deepEqual(await runDirectScan([P1, P2], f.deps), { ok: false, error: "generic", counted: true });
   assert.equal(f.finished[0].errorCode, "crash");
 });
 
@@ -410,7 +410,7 @@ test("an answer in the wrong shape: failed, the raw text kept for checking", asy
   const f = fakeDeps({
     call: async () => ({ ok: true, text: "sorry, I can't", model: "m", structured: false, inputTokens: 1, outputTokens: 1, stopReason: "end_turn" }),
   });
-  assert.deepEqual(await runDirectScan([P1, P2], f.deps), { ok: false, error: "invalidResponse" });
+  assert.deepEqual(await runDirectScan([P1, P2], f.deps), { ok: false, error: "invalidResponse", counted: true });
   assert.equal(f.finished[0].errorCode, "invalid_response");
   assert.deepEqual(f.finished[0].result, { raw: "sorry, I can't" });
 });
@@ -450,4 +450,20 @@ test("too many checks or tags are cut, the answer is kept", () => {
     assert.equal(parsed.answer.recipes[0].checks.length, 200);
     assert.equal(parsed.answer.recipes[0].tags.length, 4);
   }
+});
+
+test("a photo the service can't use: one request, a clear error (no pointless retry)", async () => {
+  const api = fakeApi([apiError(400, "invalid_request_error", "messages.0.content.0.image.source: Could not process image")]);
+  const result = await scanWithClaude(options(api.impl));
+  assert.equal(api.calls.length, 1);
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.equal(result.error, "image");
+});
+
+test("a request that is too large (reported as 400): too_large, sent once", async () => {
+  const api = fakeApi([apiError(400, "invalid_request_error", "prompt is too long: 250000 tokens > 200000 maximum")]);
+  const result = await scanWithClaude(options(api.impl));
+  assert.equal(api.calls.length, 1);
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.equal(result.error, "too_large");
 });

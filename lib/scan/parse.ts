@@ -14,19 +14,45 @@ export type ParseResult =
 // Where the JSON object may be, best guess first:
 //   1. inside a ```json (or ```) code block — chats put it there, and any
 //      text around the block may contain braces of its own
-//   2. from the first "{" to the last "}" of the whole text
+//   2. the object that starts at the first "{" and ends where its braces
+//      close — so a sentence after it ("{like this}") doesn't break it
+//   3. from the first "{" to the last "}" of the whole text
 function candidates(text: string): string[] {
   const found: string[] = [];
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  if (fenced) found.push(fenced[1]);
-  found.push(text);
-  return found
-    .map((t) => {
-      const start = t.indexOf("{");
-      const end = t.lastIndexOf("}");
-      return start === -1 || end <= start ? "" : t.slice(start, end + 1);
-    })
-    .filter(Boolean);
+  if (fenced) found.push(span(fenced[1]));
+  const first = text.indexOf("{");
+  if (first !== -1) {
+    found.push(balanced(text, first));
+    // Hebrew quote marks left inside texts confuse where texts end: try again repaired
+    found.push(balanced(escapeInnerQuotes(text.slice(first)), 0));
+  }
+  found.push(span(text));
+  return [...new Set(found.filter(Boolean))];
+}
+
+function span(t: string): string {
+  const start = t.indexOf("{");
+  const end = t.lastIndexOf("}");
+  return start === -1 || end <= start ? "" : t.slice(start, end + 1);
+}
+
+// The object from `start` to its matching "}" (braces inside texts don't count)
+function balanced(t: string, start: number): string {
+  let depth = 0;
+  let inText = false;
+  for (let i = start; i < t.length; i++) {
+    const c = t[i];
+    if (inText) {
+      if (c === "\\") i++;
+      else if (c === '"') inText = false;
+      continue;
+    }
+    if (c === '"') inText = true;
+    else if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) return t.slice(start, i + 1);
+  }
+  return "";
 }
 
 export function parseScanAnswer(pasted: string): ParseResult {

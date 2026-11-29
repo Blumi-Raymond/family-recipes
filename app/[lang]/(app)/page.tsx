@@ -28,6 +28,7 @@ export default async function Home(props: PageProps<"/[lang]">) {
       </Suspense>
       <PageHeader
         title={t.list.title}
+        subtitle={t.list.subtitle}
         actions={
           <LinkButton href={localePath(locale, "/recipes/new")} variant="secondary">
             {t.nav.addRecipe}

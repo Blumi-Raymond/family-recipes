@@ -514,7 +514,7 @@ export function RecipeForm({ recipe, groupId: initialGroupId, kitchens = [], boo
                     allowDuplicate.current = true;
                     formRef.current?.requestSubmit();
                   }}
-                  className="font-semibold underline underline-offset-4 disabled:opacity-60"
+                  className="font-medium underline underline-offset-4 disabled:opacity-60"
                 >
                   {t.scanReview.duplicateSave}
                 </button>
@@ -722,7 +722,7 @@ function IngredientList({
                   placeholder={t.recipeForm.headingPlaceholder}
                   value={row.text}
                   onChange={(e) => change(row.key, { text: e.target.value })}
-                  className="flex-1 font-semibold"
+                  className="flex-1 font-medium"
                 />
                 {actions}
               </li>
@@ -852,7 +852,7 @@ function StepList({
                   placeholder={t.recipeForm.headingPlaceholder}
                   value={row.text}
                   onChange={(e) => change(row.key, e.target.value)}
-                  className="flex-1 font-semibold"
+                  className="flex-1 font-medium"
                 />
                 {actions}
               </li>
@@ -865,7 +865,7 @@ function StepList({
             <li key={row.key} className="flex items-start gap-3">
               <span
                 aria-hidden="true"
-                className="mt-2.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand-dark"
+                className="mt-2.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-tint text-sm font-medium text-brand-dark"
               >
                 {number}
               </span>
