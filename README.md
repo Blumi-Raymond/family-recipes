@@ -7,16 +7,13 @@ searchable place — instead of a shelf of cookbooks and loose notes.
 
 **Live:** [family-recipes-sata.vercel.app](https://family-recipes-sata.vercel.app)
 
-<!--
-Screenshots: put the PNG files in docs/screenshots/ and remove this comment line and the one below.
-
 <p align="center">
-  <img src="docs/screenshots/recipes.png" alt="Recipe list with search and filters" width="49%">
-  <img src="docs/screenshots/recipe.png" alt="A recipe page" width="49%">
-  <img src="docs/screenshots/scan-review.png" alt="Reviewing a scanned page next to the form" width="49%">
-  <img src="docs/screenshots/family.png" alt="A family kitchen with members and invite links" width="49%">
+  <img src="docs/screenshots/recipes.webp" alt="Recipe list with search and filters" width="49%">
+  <img src="docs/screenshots/recipe.webp" alt="A recipe page" width="49%">
+  <img src="docs/screenshots/scan-review.webp" alt="Reviewing a scanned cookbook page next to the form" width="49%">
+  <img src="docs/screenshots/recipe-he.webp" alt="The same app in Hebrew, right to left" width="49%">
 </p>
--->
+<p align="center"><sub>Demo data · dish pictures are illustrations</sub></p>
 
 ## What it does
 

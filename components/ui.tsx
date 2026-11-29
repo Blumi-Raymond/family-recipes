@@ -372,12 +372,13 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
-      <div className="flex min-w-0 flex-col gap-2">
+    // The buttons sit on the title's line (also when there's a subtitle below it)
+    <div className="mb-10 flex flex-wrap items-start justify-between gap-4 border-b border-line pb-6">
+      <div className="flex min-w-0 flex-1 basis-72 flex-col gap-2">
         <h1 className="font-serif text-[38px] font-normal leading-[1.1] tracking-tight sm:text-[44px]">{title}</h1>
         {subtitle && <p className="max-w-2xl text-[16px] leading-relaxed text-ink-soft">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 sm:mt-1.5">{actions}</div>}
     </div>
   );
 }

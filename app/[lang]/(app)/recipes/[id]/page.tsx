@@ -9,15 +9,14 @@ import { Suspense } from "react";
 import { RecipeGallery, type GalleryItem } from "@/components/recipe-gallery";
 import { CookingProvider, CookingStatus, IngredientChecklist, StepsChecklist } from "@/components/cooking";
 import { NoPhotoCard } from "@/components/no-photo-card";
-import { BackLink, LinkButton } from "@/components/ui";
+import { BackLink } from "@/components/ui";
 import { getTags } from "@/lib/data/common";
 import { getRecipe, type RecipeDetails } from "@/lib/data/recipes";
 import { dirOf, fmt, localePath, plural } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { formatMinutes } from "@/lib/recipes/format";
 import { formatQuantity } from "@/lib/recipes/quantity";
-import { TrashButton } from "./trash-button";
-import { CopyRecipe, MoveRecipe } from "./move-recipe";
+import { RecipeActions } from "./recipe-actions";
 import { getUserId } from "@/lib/auth/current-user";
 import { getKitchens, profileNames } from "@/lib/data/kitchens";
 import { canEdit, hasSeveralKitchens, kitchenName } from "@/lib/family/kitchens";
@@ -181,12 +180,7 @@ async function RecipeView({ params, searchParams }: PageProps<"/[lang]/recipes/[
               </span>
             ))}
           </p>
-          {editable && (
-            <LinkButton href={localePath(locale, `/recipes/${recipe.id}/edit`)} variant="secondary" size="sm">
-              <PencilIcon />
-              {t.common.edit}
-            </LinkButton>
-          )}
+          <RecipeActions recipeId={recipe.id} editable={editable} targets={otherKitchens} editIcon={<PencilIcon />} />
         </div>
         <h1 {...content} className="font-serif text-[40px] font-normal leading-[1.08] tracking-tight @2xl:text-[56px]">
           {recipe.title}
@@ -291,15 +285,6 @@ async function RecipeView({ params, searchParams }: PageProps<"/[lang]/recipes/[
         </section>
       )}
 
-      {/* ---- Rarely needed: at the end, out of the way. Copy: everyone who sees
-           it (and has another kitchen); trash and move: who may change it ---- */}
-      {(editable || otherKitchens.length > 0) && (
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-line pt-6">
-          {editable && <TrashButton id={recipe.id} />}
-          {editable && <MoveRecipe recipeId={recipe.id} targets={otherKitchens} />}
-          <CopyRecipe recipeId={recipe.id} targets={otherKitchens} />
-        </div>
-      )}
     </article>
   );
 

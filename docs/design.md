@@ -89,7 +89,8 @@ All in `components/ui.tsx` unless noted. Build screens from these.
 - Drop-down lists (`<Select>`): the open list has the same look as the "⋯" card (soft panel, rounded, ink, a quiet
   highlight — no browser blue), and opens above the field when there's no room below. `appearance: base-select` in
   `globals.css`: Chrome / Edge; other browsers show their own list.
-- Families: `/family` is a list page like the others (full-width header, "משפחה חדשה" at its end; rows in two columns from `lg`) — rows (initial in a circle, serif name, "4 חברות · 23 מתכונים · את מנהלת", a few
+- Page titles (`<PageHeader>`): the buttons sit on the title's line, at its end — also when there's a subtitle.
+- Families: `/family` is a list of rows (initial in a circle, serif name, "4 חברות · 23 מתכונים · את מנהלת", a few
   names, an arrow); a row opens `/family/<id>` with everything: "⋯" in the title row, invite panel, members.
 - Loading = soft `bg-brand-tint` shapes with `animate-pulse` (`components/skeletons.tsx`), in the **same shape** as
   the content (cards 4:5 / 3:4, recipe page two columns), wrapped in `<Reveal out>`.

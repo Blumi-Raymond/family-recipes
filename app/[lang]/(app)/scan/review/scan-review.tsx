@@ -79,6 +79,11 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft, di
   const [notStored, setNotStored] = useState(false); // the answer couldn't be stored
   const [reading, startReading] = useTransition();
   const [scanning, setScanning] = useState(false); // the automatic scan is running
+  // With automatic scanning ready, the free path waits behind one quiet
+  // button (open from the start when no scans are left today)
+  const directReady = direct.allowed && direct.configured;
+  const [freeOpen, setFreeOpen] = useState(!directReady || direct.left <= 0);
+  const showFree = useCallback(() => setFreeOpen(true), []);
   const [edits, setEdits] = useState<Record<number, RecipeFormState>>({});
   const [justSaved, setJustSaved] = useState<string | null>(null);
 
@@ -182,19 +187,35 @@ function ReviewSteps({ pageIds, pages, cookbook, groupId, books, tags, draft, di
           busy={reading}
           onRunningChange={setScanning}
           onAnswer={applyAnswer}
+          onShowFree={showFree}
         />
-        <PasteSteps
-          reading={reading || scanning}
-          pageCount={pages.length}
-          tags={tags}
-          text={text}
-          setText={(v) => {
-            setText(v);
-            setPasteError(null);
-          }}
-          error={pasteError}
-          onSubmit={readAnswer}
-        />
+        {directReady && (
+          <div className="flex flex-col gap-4">
+            <Divider>{t.directScan.orFree}</Divider>
+            {!freeOpen && (
+              <div className="flex flex-col items-center gap-2 text-center">
+                <p className="max-w-md text-sm text-ink-soft">{t.directScan.freeText}</p>
+                <Button variant="secondary" size="sm" block={false} onClick={() => setFreeOpen(true)}>
+                  {t.directScan.freeOpen}
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+        {freeOpen && (
+          <PasteSteps
+            reading={reading || scanning}
+            pageCount={pages.length}
+            tags={tags}
+            text={text}
+            setText={(v) => {
+              setText(v);
+              setPasteError(null);
+            }}
+            error={pasteError}
+            onSubmit={readAnswer}
+          />
+        )}
       </div>
     );
   } else if (answer.status !== "ok" || drafts.length === 0) {
@@ -347,6 +368,7 @@ function DirectScan({
   busy,
   onRunningChange,
   onAnswer,
+  onShowFree,
 }: {
   status: DirectScanStatus;
   pageIds: string[];
@@ -354,6 +376,7 @@ function DirectScan({
   busy: boolean; // a pasted answer is being read
   onRunningChange: (running: boolean) => void;
   onAnswer: (answer: ScanAnswer, draftId: string | null) => void;
+  onShowFree: () => void; // something went wrong: the free path is the way on
 }) {
   const { locale, t } = useI18n();
   const [running, startRunning] = useTransition();
@@ -390,6 +413,7 @@ function DirectScan({
         // The connection to our server dropped (or the server stopped).
         // If the scan still finished there, its answer waits in "Waiting".
         setError("network");
+        onShowFree();
         return;
       }
       // Every scan that reached the AI counts, even a failed one
@@ -400,35 +424,38 @@ function DirectScan({
       else {
         if (result.error === "quota") setLeft(0); // used up meanwhile (e.g. in another tab)
         setError(result.error);
+        onShowFree();
       }
     });
   }
 
   const noneLeft = left <= 0;
+  // The same panel as the family page's invite panel: thin line, paper-light,
+  // a serif title
   return (
-    <div className="flex flex-col gap-8">
-      <section aria-labelledby="direct-scan-title" className="flex flex-col items-start gap-3 rounded-photo bg-brand-tint p-6">
-        <h2 id="direct-scan-title" className="text-[17px] font-bold tracking-tight">
-          {t.directScan.title}
-        </h2>
-        <p className="max-w-xl text-[15px] text-ink-soft">{t.directScan.text}</p>
-        {hasAnswer && <p className="max-w-xl text-sm text-ink-soft">{t.directScan.againHint}</p>}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
-          <Button block={false} onClick={run} disabled={running || busy || noneLeft} aria-describedby="direct-scan-left">
-            {running ? fmt(t.directScan.running, { s: seconds }) : hasAnswer ? t.directScan.again : t.directScan.start}
-          </Button>
-          <span id="direct-scan-left" className="text-sm text-ink-soft">
-            {noneLeft ? t.directScan.leftNone : fmt(t.directScan.left, { n: left })}
-          </span>
-        </div>
-        {/* Same height whether or not it shows: nothing jumps when the scan starts */}
-        <p className={`text-sm text-ink-soft ${running ? "" : "invisible"}`} aria-hidden={!running}>
-          {t.directScan.runningHint}
-        </p>
-        {error && <Alert>{t.directScan.errors[error]}</Alert>}
-      </section>
-      <Divider>{t.directScan.orFree}</Divider>
-    </div>
+    <section
+      aria-labelledby="direct-scan-title"
+      className="flex flex-col items-start gap-3 rounded-photo border border-line bg-surface/60 p-5 sm:p-6"
+    >
+      <h2 id="direct-scan-title" className="font-serif text-[24px] font-normal leading-tight">
+        {t.directScan.title}
+      </h2>
+      <p className="max-w-xl text-[15px] leading-relaxed text-ink-soft">{t.directScan.text}</p>
+      {hasAnswer && <p className="max-w-xl text-sm text-ink-soft">{t.directScan.againHint}</p>}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+        <Button block={false} onClick={run} disabled={running || busy || noneLeft} aria-describedby="direct-scan-left">
+          {running ? fmt(t.directScan.running, { s: seconds }) : hasAnswer ? t.directScan.again : t.directScan.start}
+        </Button>
+        <span id="direct-scan-left" className="text-sm text-ink-soft">
+          {noneLeft ? t.directScan.leftNone : fmt(t.directScan.left, { n: left })}
+        </span>
+      </div>
+      {/* Same height whether or not it shows: nothing jumps when the scan starts */}
+      <p className={`text-sm text-ink-soft ${running ? "" : "invisible"}`} aria-hidden={!running}>
+        {t.directScan.runningHint}
+      </p>
+      {error && <Alert>{t.directScan.errors[error]}</Alert>}
+    </section>
   );
 }
 
@@ -480,7 +507,7 @@ function PasteSteps({
   return (
     <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-2">
-        <h2 className="text-[17px] font-bold tracking-tight">{t.scanReview.pasteTitle}</h2>
+        <h2 className="font-serif text-[24px] font-normal leading-tight">{t.scanReview.pasteTitle}</h2>
         <p className="max-w-xl text-[15px] text-ink-soft">{t.scanReview.pasteIntro}</p>
       </div>
 

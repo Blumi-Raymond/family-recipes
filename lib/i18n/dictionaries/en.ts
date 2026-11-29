@@ -199,6 +199,7 @@ const en: Dictionary = {
 
   recipe: {
     allRecipes: "All recipes",
+    moreActions: "More actions",
     fromBook: "From {book}",
     page: "p. {n}",
     servingsOne: "1 serving",
@@ -311,6 +312,8 @@ const en: Dictionary = {
     leftNone: "No scans left for today.",
     off: "Automatic scanning will work once a key is set. Meanwhile you can fill in the form through a chat with Claude.",
     orFree: "Or for free",
+    freeText: "You can also fill in the form through a chat with Claude: copy the instructions, attach the photos and paste the answer here.",
+    freeOpen: "Fill in through a chat with Claude",
     errors: {
       notConfigured: "Automatic scanning is not set up yet.",
       noPermission: "You don't have permission for automatic scanning. You can fill in the form through a chat with Claude (below).",
