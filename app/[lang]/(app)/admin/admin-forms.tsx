@@ -5,7 +5,7 @@
 import { useId, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { ConfirmButton, TEXT_ACTION } from "@/components/confirm-button";
 import { Dialog } from "@/components/dialog";
-import { Alert, Badge, Button, Field, Select } from "@/components/ui";
+import { Alert, Badge, Button, Field, Initial, Select } from "@/components/ui";
 import { deleteTag, saveTag, setScanAllowance, type AdminResult, type TagInput } from "@/lib/actions/admin";
 import { readAllowance } from "@/lib/admin/format";
 import { useI18n } from "@/lib/i18n/client";
@@ -67,6 +67,7 @@ export function UserRow({ user: u }: { user: AdminUser }) {
     <li className="px-5 py-4 sm:px-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 gap-4">
+          <Initial name={name} />
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <bdi className="font-serif text-[19px] leading-snug">{name}</bdi>

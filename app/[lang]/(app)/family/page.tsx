@@ -4,7 +4,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { EmptyState, PageHeader } from "@/components/ui";
+import { EmptyState, Initial, PageHeader } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 import { getFamilies, type FamilyDetails } from "@/lib/data/kitchens";
 import { familyLabel } from "@/lib/family/kitchens";
@@ -55,6 +55,7 @@ function FamilyRow({ family, locale, t }: { family: FamilyDetails; locale: Local
         "hover:border-ink/25 hover:bg-surface outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2"
       }
     >
+      <Initial name={family.kitchen.name} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate font-serif text-[19px] leading-snug">
           {name}

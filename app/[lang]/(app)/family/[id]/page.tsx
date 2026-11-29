@@ -4,7 +4,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BackLink, Badge, PageHeader } from "@/components/ui";
+import { BackLink, Badge, Initial, PageHeader } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 import { getFamily, type FamilyDetails } from "@/lib/data/kitchens";
 import { familyLabel } from "@/lib/family/kitchens";
@@ -48,7 +48,12 @@ function FamilyView({ family, locale, t }: { family: FamilyDetails; locale: Loca
   return (
     <>
       <PageHeader
-        title={<bdi>{name}</bdi>}
+        title={
+          <span className="flex items-center gap-4">
+            <Initial name={kitchen.name} size="lg" />
+            <bdi className="min-w-0">{name}</bdi>
+          </span>
+        }
         subtitle={familySummary(family, t)}
         actions={
           <FamilyMenu
@@ -57,7 +62,12 @@ function FamilyView({ family, locale, t }: { family: FamilyDetails; locale: Loca
             label={name}
             manager={manager}
             managers={managers}
-            members={members.map((m) => ({ id: m.user_id, name: m.display_name, isMe: m.is_me, isManager: m.role === "owner" }))}
+            members={members.map((m) => ({
+              id: m.user_id,
+              name: m.display_name,
+              isMe: m.is_me,
+              isManager: m.role === "owner",
+            }))}
             recipes={family.recipeCount}
           />
         }
@@ -85,23 +95,36 @@ function FamilyView({ family, locale, t }: { family: FamilyDetails; locale: Loca
           </h2>
           <ul className="flex flex-col gap-3">
             {members.map((m) => (
-              <li key={m.user_id} className="flex items-center justify-between gap-4 rounded-photo border border-line bg-surface/60 px-5 py-4 sm:px-6">
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="min-w-0 max-w-full truncate font-serif text-[19px] leading-snug">
-                      {m.display_name}
+              <li
+                key={m.user_id}
+                className="flex items-center justify-between gap-4 rounded-photo border border-line bg-surface/60 px-5 py-4 sm:px-6"
+              >
+                <div className="flex min-w-0 items-center gap-4">
+                  <Initial name={m.display_name} />
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="min-w-0 max-w-full truncate font-serif text-[19px] leading-snug">
+                        {m.display_name}
+                      </span>
+                      {m.is_me && <span className={meta}>({t.family.you})</span>}
+                      {m.role === "owner" && <Badge>{t.family.manager}</Badge>}
                     </span>
-                    {m.is_me && <span className={meta}>({t.family.you})</span>}
-                    {m.role === "owner" && <Badge>{t.family.manager}</Badge>}
-                  </span>
-                  <span className={meta}>
-                    {fmt(t.family.joined, { date: when.format(new Date(m.joined_at)) })}
-                    {" · "}
-                    {m.recipes === 0 ? t.family.recipesNone : plural(m.recipes, t.family.recipesOne, t.family.recipesOther)}
-                  </span>
+                    <span className={meta}>
+                      {fmt(t.family.joined, { date: when.format(new Date(m.joined_at)) })}
+                      {" · "}
+                      {m.recipes === 0
+                        ? t.family.recipesNone
+                        : plural(m.recipes, t.family.recipesOne, t.family.recipesOther)}
+                    </span>
+                  </div>
                 </div>
                 {manager && !m.is_me && (
-                  <MemberMenu groupId={kitchen.id} userId={m.user_id} name={m.display_name} isManager={m.role === "owner"} />
+                  <MemberMenu
+                    groupId={kitchen.id}
+                    userId={m.user_id}
+                    name={m.display_name}
+                    isManager={m.role === "owner"}
+                  />
                 )}
               </li>
             ))}

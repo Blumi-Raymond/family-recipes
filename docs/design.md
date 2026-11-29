@@ -98,7 +98,8 @@ All in `components/ui.tsx` unless noted. Build screens from these.
 - Page titles (`<PageHeader>`): the buttons sit on the title's line, at its end — also when there's a subtitle.
 - Lists of rows (trash, families, a family's members, recipes waiting for review) all look the same (29.11, Blumi): full
   page width, separate rounded rows (`rounded-photo border border-line bg-surface/60 px-5 py-4 sm:px-6`, gap 12px), a
-  serif name (19px) and a small gray line under it. `/family` rows also show "4 חברות · 23 מתכונים · את מנהלת", a few
+  serif name (19px) and a small gray line under it. People and families have their first letter in a thin circle
+  before the name (`<Initial>` in `components/ui.tsx`; `size="lg"` in a family's title) — families, members, admin users. `/family` rows also show "4 חברות · 23 מתכונים · את מנהלת", a few
   names and an arrow; a row opens `/family/<id>` (plain title like every page, "⋯" in the title row, invite panel, members).
 - Book cards: under the card, "סריקה" / "עריכה" are outline buttons (`<LinkButton variant="secondary">`), not underlined links.
 - Lists with a search (recipes, books) use the same `<SearchBox>` (`components/search-box.tsx`), the same "ניקוי" and

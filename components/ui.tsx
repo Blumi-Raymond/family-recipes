@@ -274,6 +274,23 @@ export function textAction(tone: "ink" | "soft" | "danger" = "ink", extra = "") 
   );
 }
 
+// A name's first letter in a thin circle — beside people and families in
+// every list (families, a family's members, admin users) and in a family's
+// title. Like a recipe without a photo.
+export function Initial({ name, size = "md" }: { name: string; size?: "md" | "lg" }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={
+        "flex shrink-0 items-center justify-center rounded-full border border-ink/20 font-serif uppercase text-ink-soft " +
+        (size === "lg" ? "size-14 text-[26px]" : "size-11 text-[20px]")
+      }
+    >
+      {name.trim().charAt(0)}
+    </span>
+  );
+}
+
 // The chip look, for a link that should look like one (e.g. the admin tabs)
 export function chipClass(selected: boolean, extra = "") {
   return (
