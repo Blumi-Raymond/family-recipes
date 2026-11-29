@@ -45,6 +45,9 @@ Chosen by Blumi from an inspiration (a food magazine page on watercolor paper). 
   line from `@2xl` (≈672px), else they wrap.
 
 ## Motion
+- A new page always opens at its top (`components/scroll-to-top.tsx`); "back" returns to the same place.
+- Windows and menus appear with a short fade and a small rise (`pop` in `globals.css`). The scrollbar's place is
+  always kept (`scrollbar-gutter: stable`), so nothing shifts sideways when a window stops the page scrolling.
 - Pages arrive gently: the loading shapes leave fast, the content fades in with a small rise
   (`<Reveal>` in `components/reveal.tsx`, React `<ViewTransition>`; CSS in `globals.css`). Turned off for
   "reduce motion". No shared-photo morph between pages (Next keeps the previous page mounted for "back", so the same
@@ -68,7 +71,21 @@ All in `components/ui.tsx` unless noted. Build screens from these.
 - "Worth checking" under a field (a scanned draft) = `<CheckNote>` — amber `notice` color, outline "!" icon. Not an
   error (errors stay red). `tone="info"` = a neutral note in `ink-soft` (e.g. "why dairy", "corrected by hand").
   A list of what to check = a `bg-notice-tint` box at the top; each line moves to its field.
-- "Are you sure?" = `<ConfirmButton>` (`components/confirm-button.tsx`) — in place, no browser pop-ups; focus starts on "No".
+- **Anything that asks something opens a window in the middle of the screen** (29.11, Blumi: boxes that opened inside
+  the page and pushed it around looked bad) = `<Dialog>` (`components/dialog.tsx`, the browser's own `<dialog>`): a
+  paper-light card (`rounded-photo`, thin border, soft shadow), serif title, a gray line saying what will happen, then
+  fields/choices, then the buttons (action first, then "ביטול"). The page behind dims a little and doesn't scroll;
+  Escape / a click outside closes — not while saving. Errors stay inside the window. Small forms (rename, new family,
+  scan allowance, tag) open in it too — never under a row.
+  - "Are you sure?" = `<ConfirmButton>` / `<ConfirmDialog>` (`components/confirm-button.tsx`); focus starts on
+    "ביטול". When "ביטול" would sound like the action ("ביטול הקישור"), pass `cancelLabel` ("השארת הקישור").
+  - Say the problem **before** the click, not as an error after it: leaving as the only manager asks who will manage;
+    the only member is offered "delete" instead; a family with recipes explains why it can't be deleted.
+- Rarely needed actions (rename, leave, delete, a member's role) = `<MoreMenu>` (`components/menu.tsx`): a round "⋯"
+  button (40px, thin outline) that opens a small card of actions; the destructive one in `text-danger`. Arrow keys,
+  Escape, a click outside.
+- Families: `/family` is a list of rows (initial in a circle, serif name, "4 חברות · 23 מתכונים · את מנהלת", a few
+  names, an arrow); a row opens `/family/<id>` with everything: "⋯" in the title row, invite panel, members.
 - Loading = soft `bg-brand-tint` shapes with `animate-pulse` (`components/skeletons.tsx`), in the **same shape** as
   the content (cards 4:5 / 3:4, recipe page two columns), wrapped in `<Reveal out>`.
 - Icons: thin outline (stroke 1.3–1.8), ink color, inline SVG. The logo = the pot in a thin circle (also the tab
@@ -77,7 +94,7 @@ All in `components/ui.tsx` unless noted. Build screens from these.
   readers). Checked at 320–1280px in both languages — re-check when adding a link.
 - Recipes waiting for review (scanned, not saved yet): their own page `/scan/waiting`. Each scan is a rounded row with a
   small picture of the first page (3:4), the recipe names, a grey line (book · date), "לבדיקה" and "הסרה מהרשימה"
-  (`<ConfirmButton>`). The menu shows the number as a small brand pill after "סריקה"; the scan screen shows one button
+  (`<ConfirmButton>`, a window). The menu shows the number as a small brand pill after "סריקה"; the scan screen shows one button
   ("3 מתכונים מחכים לאישור") in its title row — never a long list above the form.
 - Scan review screen: the form on the start side, the page photo (sticky, page tabs, zoom, open full size) on the end
   side from 1280px; below that the photo sits above the form.

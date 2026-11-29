@@ -17,9 +17,13 @@ const familyName = z.string().trim().min(1).max(60);
 // An invite code: 32 letters/digits/-/_ (create_invite)
 const inviteToken = z.string().regex(/^[A-Za-z0-9_-]{20,100}$/);
 
+// refresh: false — the page then moves on by itself (leaving / deleting a
+// family goes to the list; refreshing the family's own page first would show
+// "not found" for a moment)
 async function call<T>(
   where: string,
   run: (supabase: Awaited<ReturnType<typeof createClient>>) => PromiseLike<{ data: T; error: { code?: string; message: string } | null }>,
+  refresh = true,
 ): Promise<FamilyResult<NonNullable<T>>> {
   const supabase = await createClient();
   const { data, error } = await run(supabase);
@@ -27,7 +31,7 @@ async function call<T>(
     console.error(`${where} error:`, error.code, error.message);
     return { ok: false, error: familyErrorKey(error) };
   }
-  refreshAll();
+  if (refresh) refreshAll();
   return { ok: true, value: data as NonNullable<T> };
 }
 
@@ -47,7 +51,7 @@ export async function renameFamily(groupId: string, name: string): Promise<Famil
 
 export async function deleteFamily(groupId: string): Promise<FamilyResult> {
   if (!isUuid(groupId)) return { ok: false, error: "generic" };
-  const r = await call("delete_family", (s) => s.rpc("delete_family", { p_group_id: groupId }));
+  const r = await call("delete_family", (s) => s.rpc("delete_family", { p_group_id: groupId }), false);
   return r.ok ? { ok: true, value: undefined } : r;
 }
 
@@ -83,9 +87,15 @@ export async function removeMember(groupId: string, userId: string): Promise<Fam
   return r.ok ? { ok: true, value: undefined } : r;
 }
 
-export async function leaveFamily(groupId: string): Promise<FamilyResult> {
-  if (!isUuid(groupId)) return { ok: false, error: "generic" };
-  const r = await call("leave_family", (s) => s.rpc("leave_family", { p_group_id: groupId }));
+// successor: the only manager leaving names another member as manager first
+// (two steps; if leaving then fails, the family just has one more manager).
+export async function leaveFamily(groupId: string, successor?: string): Promise<FamilyResult> {
+  if (!isUuid(groupId) || (successor !== undefined && !isUuid(successor))) return { ok: false, error: "generic" };
+  if (successor) {
+    const made = await setMemberRole(groupId, successor, true);
+    if (!made.ok) return made;
+  }
+  const r = await call("leave_family", (s) => s.rpc("leave_family", { p_group_id: groupId }), false);
   return r.ok ? { ok: true, value: undefined } : r;
 }
 

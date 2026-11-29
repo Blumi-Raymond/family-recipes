@@ -43,30 +43,40 @@ export type FamilyDetails = {
   members: FamilyMember[];
   invites: FamilyInvite[]; // only for managers ([] otherwise), newest first
   openInvites: FamilyInvite[]; // of those: not used, not cancelled, not expired
+  recipeCount: number; // recipes in the family kitchen now (not in the recycle bin)
 };
 
+async function loadFamily(kitchen: Kitchen): Promise<FamilyDetails> {
+  const supabase = await createClient();
+  const [members, invites, recipes] = await Promise.all([
+    supabase.rpc("family_members", { p_group_id: kitchen.id }),
+    kitchen.role === "owner" ? supabase.rpc("family_invites", { p_group_id: kitchen.id }) : null,
+    supabase.from("active_recipes").select("id", { count: "exact", head: true }).eq("group_id", kitchen.id),
+  ]);
+  if (members.error) fail("getFamilies.members", members.error);
+  if (invites?.error) fail("getFamilies.invites", invites.error);
+  if (recipes.error) fail("getFamilies.recipes", recipes.error);
+  const all = invites?.data ?? [];
+  const now = Date.now();
+  return {
+    kitchen,
+    members: members.data,
+    invites: all,
+    openInvites: all.filter((i) => !i.used_at && !i.revoked_at && Date.parse(i.expires_at) > now),
+    recipeCount: recipes.count ?? 0,
+  };
+}
+
+// All her families (the list on /family)
 export async function getFamilies(): Promise<FamilyDetails[]> {
   const kitchens = (await getKitchens()).filter((k) => !k.isPersonal);
-  if (kitchens.length === 0) return [];
-  const supabase = await createClient();
-  return Promise.all(
-    kitchens.map(async (kitchen) => {
-      const [members, invites] = await Promise.all([
-        supabase.rpc("family_members", { p_group_id: kitchen.id }),
-        kitchen.role === "owner" ? supabase.rpc("family_invites", { p_group_id: kitchen.id }) : null,
-      ]);
-      if (members.error) fail("getFamilies.members", members.error);
-      if (invites?.error) fail("getFamilies.invites", invites.error);
-      const all = invites?.data ?? [];
-      const now = Date.now();
-      return {
-        kitchen,
-        members: members.data,
-        invites: all,
-        openInvites: all.filter((i) => !i.used_at && !i.revoked_at && Date.parse(i.expires_at) > now),
-      };
-    }),
-  );
+  return Promise.all(kitchens.map(loadFamily));
+}
+
+// One family (/family/<id>). null: not hers (or no such family).
+export async function getFamily(id: string): Promise<FamilyDetails | null> {
+  const kitchen = (await getKitchens()).find((k) => k.id === id && !k.isPersonal);
+  return kitchen ? loadFamily(kitchen) : null;
 }
 
 export type InvitePreview =

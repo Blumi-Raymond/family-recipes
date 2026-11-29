@@ -1,143 +1,108 @@
-// "Family" (/family): her families — members, invite links, managers.
-// Every action is checked again in the database (manager / member rules).
+// "Family" (/family): her families as a list of rows — name, how many
+// members and recipes, who's in it. A row opens the family's own page
+// (/family/<id>) with everything: invites, members, and the "⋯" menu.
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { Badge, EmptyState, LinkButton, PageHeader } from "@/components/ui";
+import { EmptyState, PageHeader } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 import { getFamilies, type FamilyDetails } from "@/lib/data/kitchens";
 import { familyLabel } from "@/lib/family/kitchens";
 import { fmt, localePath, plural, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries/he";
 import { getI18n } from "@/lib/i18n/server";
-import { CreateFamily, DeleteFamily, InvitePanel, LeaveFamily, MemberActions, RenameFamily } from "./family-forms";
+import { CreateFamily, NewFamilyButton } from "./family-forms";
+import { FamilyInitial, familySummary } from "./family-parts";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
   return { title: t.family.title };
 }
 
-const list = "flex flex-col divide-y divide-line rounded-photo border border-line bg-surface/40";
-const meta = "text-[13px] tracking-wide text-ink-faint";
-
-function dateFormat(locale: Locale) {
-  return new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-GB", {
-    day: "numeric",
-    month: "numeric",
-    year: "2-digit",
-    timeZone: "Asia/Jerusalem",
-  });
-}
-
-// Order on the page: new family (when asked, at the top) -> each family:
-// name, invite (managers), members, and last — rarely needed — leave / delete.
-async function Families({ searchParams }: PageProps<"/[lang]/family">) {
-  const [{ locale, t }, families, query] = await Promise.all([getI18n(), getFamilies(), searchParams]);
+async function Families() {
+  const [{ locale, t }, families] = await Promise.all([getI18n(), getFamilies()]);
   if (families.length === 0) {
-    return (
-      <EmptyState title={t.family.emptyTitle} text={t.family.emptyText} action={<CreateFamily first focus={query.new === "1"} />} />
-    );
+    return <EmptyState title={t.family.emptyTitle} text={t.family.emptyText} action={<CreateFamily />} />;
   }
   return (
-    <div className="flex flex-col gap-16">
-      {query.new === "1" && (
-        <div className="rounded-photo border border-line bg-surface/60 p-5 sm:p-6">
-          <CreateFamily first={false} />
-        </div>
-      )}
+    <ul className="flex flex-col gap-3" aria-label={t.family.title}>
       {families.map((f) => (
-        <Family key={f.kitchen.id} family={f} locale={locale} t={t} />
+        <li key={f.kitchen.id}>
+          <FamilyRow family={f} locale={locale} t={t} />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
-function Family({ family, locale, t }: { family: FamilyDetails; locale: Locale; t: Dictionary }) {
-  const { kitchen, members, openInvites: open } = family;
-  const manager = kitchen.role === "owner";
-  const when = dateFormat(locale);
-  const name = familyLabel(kitchen.name, t.family.familyOf);
+// Up to 3 names, then "and 2 more" (her own name last — she knows she's in it)
+function memberNames(family: FamilyDetails, t: Dictionary) {
+  const sorted = [...family.members].sort((a, b) => Number(a.is_me) - Number(b.is_me));
+  const shown = sorted.slice(0, 3).map((m) => (m.is_me ? t.family.you : m.display_name));
+  const rest = sorted.length - shown.length;
+  const names = shown.join(", ");
+  return rest > 0 ? fmt(t.family.andMore, { names, n: rest }) : names;
+}
 
+function FamilyRow({ family, locale, t }: { family: FamilyDetails; locale: Locale; t: Dictionary }) {
+  const name = familyLabel(family.kitchen.name, t.family.familyOf);
+  const open = family.openInvites.length;
   return (
-    <section aria-labelledby={`family-${kitchen.id}`} className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 id={`family-${kitchen.id}`} dir="auto" className="font-serif text-[30px] font-normal leading-tight">
-            {name}
-          </h2>
-          <p className={meta}>
-            {plural(members.length, t.family.membersOne, t.family.membersOther)}
-            {manager && <> · {t.family.youManage}</>}
-          </p>
-        </div>
-        {manager && <RenameFamily groupId={kitchen.id} name={kitchen.name} />}
+    <Link
+      href={localePath(locale, `/family/${family.kitchen.id}`)}
+      className={
+        "group flex items-center gap-4 rounded-photo border border-line bg-surface/60 px-5 py-5 transition-colors sm:gap-5 sm:px-6 " +
+        "hover:border-ink/25 hover:bg-surface outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2"
+      }
+    >
+      <FamilyInitial name={family.kitchen.name} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span dir="auto" className="truncate font-serif text-[24px] leading-tight">
+          {name}
+        </span>
+        <span className="text-[14px] text-ink-soft">{familySummary(family, t)}</span>
+        <span dir="auto" className="truncate text-[13px] text-ink-faint">
+          {memberNames(family, t)}
+          {open > 0 && <> · {plural(open, t.family.openLinksOne, t.family.openLinksOther)}</>}
+        </span>
       </div>
-
-      {manager && (
-        <InvitePanel
-          groupId={kitchen.id}
-          familyName={name}
-          open={open.map((i) => ({
-            id: i.id,
-            label: fmt(t.family.inviteRow, {
-              created: when.format(new Date(i.created_at)),
-              expires: when.format(new Date(i.expires_at)),
-            }),
-          }))}
-        />
-      )}
-
-      <div className="flex flex-col gap-3">
-      <h3 className="font-serif text-[22px] font-normal leading-tight">{t.family.members}</h3>
-      <ul className={list} aria-label={t.family.members}>
-        {members.map((m) => (
-          <li key={m.user_id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4">
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="flex flex-wrap items-center gap-2">
-                <span dir="auto" className="truncate font-medium">
-                  {m.display_name}
-                </span>
-                {m.is_me && <span className={meta}>({t.family.you})</span>}
-                {m.role === "owner" && <Badge>{t.family.manager}</Badge>}
-              </span>
-              <span className={meta}>
-                {fmt(t.family.joined, { date: when.format(new Date(m.joined_at)) })}
-                {" · "}
-                {m.recipes === 0 ? t.family.recipesNone : plural(m.recipes, t.family.recipesOne, t.family.recipesOther)}
-              </span>
-            </div>
-            {manager && !m.is_me && (
-              <MemberActions groupId={kitchen.id} userId={m.user_id} name={m.display_name} isManager={m.role === "owner"} />
-            )}
-          </li>
-        ))}
-      </ul>
-      </div>
-
-
-      <div className="flex flex-wrap items-start gap-x-8 gap-y-4 border-t border-line pt-5">
-        <LeaveFamily groupId={kitchen.id} name={name} />
-        {manager && <DeleteFamily groupId={kitchen.id} name={name} />}
-      </div>
-    </section>
+      {/* An arrow toward the reading direction (left in Hebrew) */}
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="shrink-0 text-ink-faint transition-transform group-hover:text-ink rtl:-scale-x-100 ltr:group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
+      >
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+    </Link>
   );
 }
 
-export default async function FamilyPage(props: PageProps<"/[lang]/family">) {
-  const { locale, t } = await getI18n();
+export default async function FamilyPage() {
+  const { t } = await getI18n();
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <PageHeader
-        title={t.family.title}
-        subtitle={t.family.subtitle}
-        actions={
-          <LinkButton href={`${localePath(locale, "/family")}?new=1`} variant="secondary">
-            {t.family.newFamily}
-          </LinkButton>
+      <PageHeader title={t.family.title} subtitle={t.family.subtitle} actions={<NewFamilyButton />} />
+      <Suspense
+        fallback={
+          <Reveal out>
+            <div className="flex flex-col gap-3" aria-hidden="true">
+              {[0, 1].map((i) => (
+                <div key={i} className="h-[106px] animate-pulse rounded-photo bg-brand-tint" />
+              ))}
+            </div>
+          </Reveal>
         }
-      />
-      <Suspense fallback={<Reveal out><div className="h-60 animate-pulse rounded-photo bg-brand-tint" aria-hidden="true" /></Reveal>}>
+      >
         <Reveal>
-          <Families {...props} />
+          <Families />
         </Reveal>
       </Suspense>
     </div>

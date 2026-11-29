@@ -179,6 +179,7 @@ export function BookForm({
           <ConfirmButton
             label={t.books.delete}
             question={t.books.deleteConfirm}
+            note={t.books.deleteNote}
             onConfirm={async () => {
               const result = await deleteCookbook(initial.id);
               if (result.ok) {
