@@ -23,6 +23,17 @@ const en: Dictionary = {
     signOut: "Sign out",
     admin: "Admin",
     family: "Family",
+    favorites: "My favorites",
+  },
+
+  favorites: {
+    title: "My favorites",
+    subtitle: "The recipes you marked with a heart, from all your kitchens.",
+    add: "Add to favorites",
+    remove: "Remove from favorites",
+    failed: "Couldn't save — try again",
+    emptyTitle: "No favorites yet",
+    emptyText: "Tap the heart on a recipe card or page and it will show up here.",
   },
 
   common: {
@@ -107,6 +118,7 @@ const en: Dictionary = {
   },
 
   books: {
+    allBooks: "All cookbooks",
     title: "Cookbooks",
     subtitle: "The books your recipes come from.",
     add: "New cookbook",
@@ -199,6 +211,7 @@ const en: Dictionary = {
 
   recipe: {
     allRecipes: "All recipes",
+    backToRecipe: "Back to the recipe",
     moreActions: "More actions",
     fromBook: "From {book}",
     page: "p. {n}",

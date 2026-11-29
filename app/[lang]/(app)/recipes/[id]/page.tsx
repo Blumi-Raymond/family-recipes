@@ -11,7 +11,7 @@ import { CookingProvider, CookingStatus, IngredientChecklist, StepsChecklist } f
 import { NoPhotoCard } from "@/components/no-photo-card";
 import { BackLink } from "@/components/ui";
 import { getTags } from "@/lib/data/common";
-import { getRecipe, type RecipeDetails } from "@/lib/data/recipes";
+import { favoriteIds, getRecipe, type RecipeDetails } from "@/lib/data/recipes";
 import { dirOf, fmt, localePath, plural } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { formatMinutes } from "@/lib/recipes/format";
@@ -77,13 +77,14 @@ function bySection<T extends { section: string | null }>(items: T[]) {
 
 async function RecipeView({ params, searchParams }: PageProps<"/[lang]/recipes/[id]">) {
   const { id } = await params;
-  const [{ locale, t }, original, tags, query, kitchens, userId] = await Promise.all([
+  const [{ locale, t }, original, tags, query, kitchens, userId, favorites] = await Promise.all([
     getI18n(),
     getRecipe(id),
     getTags(),
     searchParams,
     getKitchens(),
     getUserId(),
+    favoriteIds(),
   ]);
   if (!original) notFound();
 
@@ -180,7 +181,13 @@ async function RecipeView({ params, searchParams }: PageProps<"/[lang]/recipes/[
               </span>
             ))}
           </p>
-          <RecipeActions recipeId={recipe.id} editable={editable} targets={otherKitchens} editIcon={<PencilIcon />} />
+          <RecipeActions
+            recipeId={recipe.id}
+            editable={editable}
+            favorite={favorites.has(recipe.id)}
+            targets={otherKitchens}
+            editIcon={<PencilIcon />}
+          />
         </div>
         <h1 {...content} className="font-serif text-[40px] font-normal leading-[1.08] tracking-tight @2xl:text-[56px]">
           {recipe.title}

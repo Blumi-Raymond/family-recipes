@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { localePath } from "@/lib/i18n/config";
+import { HeartIcon } from "@/components/favorite-button";
 
 // scanBadge: how many recipes wait for review, filled in by the server
 // (a small number after "Scan")
@@ -30,6 +31,8 @@ function NavLinks({ pathname, scanBadge }: { pathname: string | null; scanBadge?
     { href: home, label: t.nav.recipes },
     { href: localePath(locale, "/books"), label: t.nav.books },
     { href: localePath(locale, "/scan"), label: t.nav.scan, icon: "camera" as const },
+    // Family: an everyday place now (Blumi, 29.11 evening), not beside the language
+    { href: localePath(locale, "/family"), label: t.nav.family },
     { href: localePath(locale, "/trash"), label: t.nav.trash },
   ];
   const newRecipe = localePath(locale, "/recipes/new");
@@ -111,5 +114,39 @@ function NavLinks({ pathname, scanBadge }: { pathname: string | null; scanBadge?
         <span className="max-[440px]:sr-only">{t.nav.addRecipe}</span>
       </Link>
     </nav>
+  );
+}
+
+// The heart in the header: "My favorites" (filled on that page)
+export function FavoritesLink() {
+  return (
+    <Suspense fallback={<FavoritesHeart pathname={null} />}>
+      <CurrentFavorites />
+    </Suspense>
+  );
+}
+
+function CurrentFavorites() {
+  return <FavoritesHeart pathname={usePathname()} />;
+}
+
+function FavoritesHeart({ pathname }: { pathname: string | null }) {
+  const { locale, t } = useI18n();
+  const href = localePath(locale, "/favorites");
+  const active = pathname === href;
+  return (
+    <Link
+      href={href}
+      aria-label={t.nav.favorites}
+      title={t.nav.favorites}
+      aria-current={active ? "page" : undefined}
+      className={
+        "flex size-10 items-center justify-center rounded-full transition-colors outline-none " +
+        "focus-visible:ring-2 focus-visible:ring-brand/40 " +
+        (active ? "text-danger" : "text-ink-soft hover:text-ink")
+      }
+    >
+      <HeartIcon filled={active} size={20} />
+    </Link>
   );
 }

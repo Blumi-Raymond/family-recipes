@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/skeletons";
-import { LinkButton, PageHeader } from "@/components/ui";
+import { BackLink, LinkButton, PageHeader } from "@/components/ui";
 import { getTags } from "@/lib/data/common";
 import { listCookbookOptions } from "@/lib/data/cookbooks";
 import { getDirectScanStatus, getScanDraft, getScanPages } from "@/lib/data/scan";
@@ -57,6 +57,7 @@ export default async function ScanReviewPage(props: PageProps<"/[lang]/scan/revi
   const { locale, t } = await getI18n();
   return (
     <>
+      <BackLink href={localePath(locale, "/scan")}>{t.nav.scan}</BackLink>
       <PageHeader
         title={t.scan.reviewTitle}
         actions={

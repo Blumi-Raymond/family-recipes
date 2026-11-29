@@ -301,6 +301,13 @@ export type Database = {
         };
         Relationships: [];
       };
+      // Her hearts ("My favorites"): only her own rows, only recipes she can see
+      favorites: {
+        Row: { user_id: string; recipe_id: string; created_at: string };
+        Insert: { recipe_id: string; user_id?: string };
+        Update: never;
+        Relationships: [];
+      };
       recipe_tags: {
         Row: { recipe_id: string; tag_id: string };
         Insert: { recipe_id: string; tag_id: string };

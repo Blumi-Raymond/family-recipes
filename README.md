@@ -32,6 +32,8 @@ searchable place — instead of a shelf of cookbooks and loose notes.
 - **Two languages, one site.** Full Hebrew (RTL) and English UI. Recipes are
   shown in the reader's language — translated once and stored, with a link to
   the original.
+- **Favorites.** A heart on any recipe from any of your kitchens — a personal
+  list, no copies.
 - **Made for the kitchen.** Cooking mode (tick off ingredients and steps, kept
   on the device), search and filters in the URL, cookbooks with covers, a
   30-day recycle bin, and an admin page for quotas, usage and costs.
@@ -57,7 +59,7 @@ searchable place — instead of a shelf of cookbooks and loose notes.
   kitchens copies the image files first, then one SQL transaction verifies the
   copies exist and moves every row; any failure rolls the files back
   (`lib/family/move.ts`).
-- **Schema as code.** 10 hand-written migrations, each a single transaction
+- **Schema as code.** 11 hand-written migrations, each a single transaction
   that refuses to run twice. Permission tests run against a real Postgres with
   real RLS, playing several users (`supabase/tests/`).
 - **Forgiving input, strict output.** Pasted model answers are repaired (code

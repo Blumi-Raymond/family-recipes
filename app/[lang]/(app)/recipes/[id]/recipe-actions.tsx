@@ -1,10 +1,11 @@
 "use client";
-// Top of the recipe page, beside the labels: "Edit" (who may change it) and
+// Top of the recipe page, beside the labels: the heart, "Edit" (who may change it) and
 // "⋯" with the rarely needed actions — copy to another kitchen (everyone who
 // sees it and has another kitchen), move to another kitchen and move to the
 // trash (who may change it). Each opens its own window.
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { FavoriteButton } from "@/components/favorite-button";
 import { ConfirmDialog } from "@/components/confirm-button";
 import { MoreMenu, type MenuItem } from "@/components/menu";
 import { MoveDialog } from "@/components/move-control";
@@ -20,11 +21,13 @@ type Open = "copy" | "move" | "trash" | null;
 export function RecipeActions({
   recipeId,
   editable,
+  favorite,
   targets,
   editIcon,
 }: {
   recipeId: string;
   editable: boolean;
+  favorite: boolean; // her heart
   targets: Kitchen[]; // her other kitchens
   editIcon: ReactNode;
 }) {
@@ -39,10 +42,9 @@ export function RecipeActions({
     ...(hasTargets && editable ? [{ label: t.family.moveRecipe, onSelect: () => setOpen("move") }] : []),
     ...(editable ? [{ label: t.recipe.moveToTrash, onSelect: () => setOpen("trash"), danger: true }] : []),
   ];
-  if (!editable && items.length === 0) return null;
-
   return (
     <div className="flex shrink-0 items-center gap-2">
+      <FavoriteButton recipeId={recipeId} initial={favorite} />
       {editable && (
         <LinkButton href={localePath(locale, `/recipes/${recipeId}/edit`)} variant="secondary" size="sm">
           {editIcon}

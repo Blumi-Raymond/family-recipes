@@ -19,3 +19,7 @@ between kitchens, files, and what happens when accounts are deleted.
 `copy_recipe.test.sql` (on a fresh database, the same way; ends with
 "copy ok") checks copying a recipe to another kitchen and invite links that
 can be copied again.
+
+`favorites.test.sql` (fresh database, same way; ends with "favorites ok")
+checks the hearts: only her own, only recipes she can see, leaving and
+rejoining a family, deleting a recipe.

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/skeletons";
-import { PageHeader } from "@/components/ui";
+import { BackLink, PageHeader } from "@/components/ui";
+import { localePath } from "@/lib/i18n/config";
 import { getUserId } from "@/lib/auth/current-user";
 import { getCookbook } from "@/lib/data/cookbooks";
 import { getKitchens } from "@/lib/data/kitchens";
@@ -36,10 +37,11 @@ async function EditBook({ params }: PageProps<"/[lang]/books/[id]/edit">) {
 }
 
 export default async function EditBookPage(props: PageProps<"/[lang]/books/[id]/edit">) {
-  const { t } = await getI18n();
+  const { locale, t } = await getI18n();
   return (
     // One column at a comfortable width, in the middle (like the recipe form)
     <div className="mx-auto w-full max-w-3xl">
+      <BackLink href={localePath(locale, "/books")}>{t.books.allBooks}</BackLink>
       <PageHeader title={t.books.titleEdit} />
       <Suspense fallback={<Reveal out><FormSkeleton /></Reveal>}>
         <Reveal>

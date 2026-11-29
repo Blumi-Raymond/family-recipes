@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { LanguageSwitch } from "@/components/language-switch";
-import { MainNav } from "@/components/main-nav";
+import { FavoritesLink, MainNav } from "@/components/main-nav";
 import { NavProgress } from "@/components/nav-progress";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -15,7 +15,7 @@ import { countWaitingRecipes } from "@/lib/data/scan";
 import { fmt, localePath } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 
-// The quiet links beside the language switch (family, admin)
+// The quiet link beside the language switch (admin)
 const headerLink =
   "inline-flex h-10 items-center rounded-field px-2 text-sm text-ink-soft transition-colors hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand/40";
 
@@ -45,10 +45,8 @@ export default async function AppLayout({ children }: LayoutProps<"/[lang]">) {
             />
           </div>
           <div className="ms-auto flex items-center gap-2 lg:ms-0">
+            <FavoritesLink />
             {/* Only for the admin (checked again in the database on the page) */}
-            <Link href={localePath(locale, "/family")} className={headerLink}>
-              {t.nav.family}
-            </Link>
             <Suspense fallback={null}>
               <AdminLink />
             </Suspense>

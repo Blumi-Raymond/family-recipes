@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/skeletons";
-import { PageHeader } from "@/components/ui";
+import { BackLink, PageHeader } from "@/components/ui";
+import { localePath } from "@/lib/i18n/config";
 import { getTags } from "@/lib/data/common";
 import { listCookbookOptions } from "@/lib/data/cookbooks";
 import { getRecipe } from "@/lib/data/recipes";
@@ -33,11 +34,20 @@ async function EditRecipe({ params }: PageProps<"/[lang]/recipes/[id]/edit">) {
   return <RecipeForm recipe={recipe} groupId={recipe.group_id} books={books} tags={tags} />;
 }
 
+// The way back to the recipe (its id is in the address)
+async function BackToRecipe({ params }: { params: PageProps<"/[lang]/recipes/[id]/edit">["params"] }) {
+  const [{ id }, { locale, t }] = await Promise.all([params, getI18n()]);
+  return <BackLink href={localePath(locale, `/recipes/${id}`)}>{t.recipe.backToRecipe}</BackLink>;
+}
+
 export default async function EditRecipePage(props: PageProps<"/[lang]/recipes/[id]/edit">) {
   const { t } = await getI18n();
   return (
     // One column at a comfortable width, in the middle of the page (design.md)
     <div className="mx-auto w-full max-w-3xl">
+      <Suspense fallback={null}>
+        <BackToRecipe params={props.params} />
+      </Suspense>
       <PageHeader title={t.recipeForm.titleEdit} />
       <Suspense fallback={<Reveal out><FormSkeleton /></Reveal>}>
         <Reveal>

@@ -3,7 +3,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Photo } from "@/components/photo";
-import { EmptyState, LinkButton, PageHeader } from "@/components/ui";
+import { BackLink, EmptyState, LinkButton, PageHeader } from "@/components/ui";
 import { listOpenScans } from "@/lib/data/scan";
 import { dirOf, fmt, localePath } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
@@ -78,6 +78,7 @@ export default async function WaitingPage() {
   const { locale, t } = await getI18n();
   return (
     <>
+      <BackLink href={localePath(locale, "/scan")}>{t.nav.scan}</BackLink>
       <PageHeader
         title={t.waiting.title}
         subtitle={t.waiting.subtitle}

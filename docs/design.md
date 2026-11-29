@@ -82,7 +82,13 @@ All in `components/ui.tsx` unless noted. Build screens from these.
     "ביטול". When "ביטול" would sound like the action ("ביטול הקישור"), pass `cancelLabel` ("השארת הקישור").
   - Say the problem **before** the click, not as an error after it: leaving as the only manager asks who will manage;
     the only member is offered "delete" instead; a family with recipes explains why it can't be deleted.
-- A page opened from a list starts with `<BackLink>` ("‹ כל המתכונים", "‹ כל המשפחות") — quiet, above the content.
+- A page opened from a list starts with `<BackLink>` — quiet, above the title. Every such page has one: a recipe
+  ("‹ כל המתכונים"), a book's recipes (`?book=`) / book edit / new book ("‹ כל הספרים"), recipe edit ("‹ חזרה למתכון"),
+  scan review / waiting ("‹ סריקה"), a family ("‹ כל המשפחות"). Top-level pages (the header's links) have none.
+- Favorites: a heart (`components/favorite-button.tsx`, filled = `text-danger`). On every recipe card (a small white
+  circle on the photo's top end corner), on the recipe page beside "עריכה" / "⋯", and in the header (before the language)
+  as the link to "המועדפים שלי" (`/favorites`, the same list with search and filters).
+- Header links: מתכונים · ספרים · סריקה · משפחה · סל מחזור, then "מתכון חדש". Beside the language: the heart, "ניהול".
 - Rarely needed actions (rename, leave, delete, a member's role) = `<MoreMenu>` (`components/menu.tsx`): a round "⋯"
   button (40px, thin outline) that opens a small card of actions; the destructive one in `text-danger`. Arrow keys,
   Escape, a click outside. It opens above the button when there's no room below (e.g. the last row on the screen).

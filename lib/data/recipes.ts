@@ -29,7 +29,20 @@ export type RecipeCard = {
   kosher_type: KosherType;
   bookTitle: string | null;
   thumbUrl: string | null;
+  favorite: boolean; // her heart
 };
+
+// Her hearts. Tolerant: before the favorites migration ran (or if the read
+// fails) the site works as before, with no hearts filled in.
+export const favoriteIds = cache(async (): Promise<Set<string>> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("favorites").select("recipe_id");
+  if (error) {
+    console.error("favorites error:", error.code, error.message);
+    return new Set();
+  }
+  return new Set(data.map((f) => f.recipe_id));
+});
 
 // Search: the original title OR its translation, ignoring case and extra spaces
 function matches(title: string, q: string) {
@@ -39,8 +52,14 @@ function matches(title: string, q: string) {
 
 // locale: titles of recipes in the other language are shown (and searched)
 // in translation when there is one.
-export async function listRecipes(filters: RecipeFilters, locale: Locale): Promise<RecipeCard[]> {
+export async function listRecipes(
+  filters: RecipeFilters,
+  locale: Locale,
+  { favoritesOnly = false }: { favoritesOnly?: boolean } = {},
+): Promise<RecipeCard[]> {
   const supabase = await createClient();
+  const favorites = await favoriteIds();
+  if (favoritesOnly && favorites.size === 0) return [];
 
   // Tags: find the recipes that have every selected tag
   let idsWithTags: string[] | null = null;
@@ -84,6 +103,7 @@ export async function listRecipes(filters: RecipeFilters, locale: Locale): Promi
   const translatedTitle = (r: { id: string; language: Locale }) =>
     r.language === locale ? undefined : translations.get(r.id);
   const recipes = found.data.filter((r) => {
+    if (favoritesOnly && !favorites.has(r.id)) return false;
     if (withTags && !withTags.has(r.id)) return false;
     if (!filters.q) return true;
     const other = translatedTitle(r);
@@ -110,6 +130,7 @@ export async function listRecipes(filters: RecipeFilters, locale: Locale): Promi
       kosher_type: r.kosher_type,
       bookTitle: r.cookbook_id ? (bookTitle.get(r.cookbook_id) ?? null) : null,
       thumbUrl: cover ? (urls.get(cover) ?? null) : null,
+      favorite: favorites.has(r.id),
     };
   });
 }
