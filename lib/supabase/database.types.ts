@@ -539,6 +539,7 @@ export type Database = {
           revoked_at: string | null;
           created_by_name: string;
           used_by_name: string;
+          token: string | null; // only while the link is open (links made from 30.11)
         }[];
       };
       // { status: ok|member|expired|used|revoked|invalid, family?, invited_by?, group_id? }
@@ -548,6 +549,10 @@ export type Database = {
       move_recipe_plan: { Args: { p_recipe_id: string; p_target: string }; Returns: Json };
       // p_files: { "<old path>": "<new path>" } -> { unused: string[] }
       move_recipe: { Args: { p_recipe_id: string; p_target: string; p_files: Json }; Returns: Json };
+      // { files: string[] } (the original stays; the copy's files get new names)
+      copy_recipe_plan: { Args: { p_recipe_id: string; p_target: string }; Returns: Json };
+      // p_files: { "<old path>": "<new path>" } -> { id: the copy, unused: [] }
+      copy_recipe: { Args: { p_recipe_id: string; p_target: string; p_files: Json }; Returns: Json };
       // { files: string[], recipes: number, book: move|match }
       move_cookbook_plan: { Args: { p_cookbook_id: string; p_target: string }; Returns: Json };
       // -> { book_id, unused: string[] }

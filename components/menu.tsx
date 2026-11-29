@@ -7,8 +7,21 @@ import { useEffect, useId, useRef, useState } from "react";
 
 export type MenuItem = { label: string; onSelect: () => void; danger?: boolean };
 
+// Each action is 44px high + the list's padding and gap. Below the button
+// unless that would run past the bottom of the window and there's more room
+// above (e.g. the last row on the page) — then above it.
+const ITEM_HEIGHT = 44;
+function opensUp(button: HTMLElement | null, count: number): boolean {
+  if (!button) return false;
+  const height = count * ITEM_HEIGHT + 12 + 8;
+  const rect = button.getBoundingClientRect();
+  const below = window.innerHeight - rect.bottom;
+  return below < height && rect.top > below;
+}
+
 export function MoreMenu({ label, items }: { label: string; items: MenuItem[] }) {
   const [open, setOpen] = useState(false);
+  const [up, setUp] = useState(false); // opens above the button (no room below)
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const menuId = useId();
@@ -57,7 +70,10 @@ export function MoreMenu({ label, items }: { label: string; items: MenuItem[] })
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (!open) setUp(opensUp(button.current, items.length));
+          setOpen(!open);
+        }}
         className={
           "flex size-10 items-center justify-center rounded-full border text-ink transition-colors outline-none " +
           "focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 " +
@@ -75,7 +91,11 @@ export function MoreMenu({ label, items }: { label: string; items: MenuItem[] })
           id={menuId}
           role="menu"
           aria-label={label}
-          className="menu-pop absolute end-0 top-full z-30 mt-2 flex min-w-52 flex-col rounded-[14px] border border-line bg-surface py-1.5 shadow-[0_20px_50px_-25px_rgb(29_28_26_/_0.4)]"
+          className={
+            "menu-pop absolute end-0 z-30 flex " +
+            (up ? "bottom-full mb-2 [--pop-from:-8px] " : "top-full mt-2 ") +
+            " min-w-52 flex-col rounded-[14px] border border-line bg-surface py-1.5 shadow-[0_20px_50px_-25px_rgb(29_28_26_/_0.4)]"
+          }
         >
           {items.map((item) => (
             <button

@@ -17,7 +17,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { formatMinutes } from "@/lib/recipes/format";
 import { formatQuantity } from "@/lib/recipes/quantity";
 import { TrashButton } from "./trash-button";
-import { MoveRecipe } from "./move-recipe";
+import { CopyRecipe, MoveRecipe } from "./move-recipe";
 import { getUserId } from "@/lib/auth/current-user";
 import { getKitchens, profileNames } from "@/lib/data/kitchens";
 import { canEdit, hasSeveralKitchens, kitchenName } from "@/lib/family/kitchens";
@@ -91,6 +91,7 @@ async function RecipeView({ params, searchParams }: PageProps<"/[lang]/recipes/[
   // ---- Whose kitchen, who added it, may she change it ----
   const kitchen = kitchens.find((k) => k.id === original.group_id);
   const editable = canEdit({ groupId: original.group_id, authorId: original.created_by }, userId, kitchens);
+  const otherKitchens = kitchens.filter((k) => k.id !== original.group_id);
   const byOther = original.created_by !== null && original.created_by !== userId;
   const authorName = byOther ? (await profileNames([original.created_by])).get(original.created_by!) : undefined;
   const kitchenLine = [
@@ -290,11 +291,13 @@ async function RecipeView({ params, searchParams }: PageProps<"/[lang]/recipes/[
         </section>
       )}
 
-      {/* ---- Rarely needed: at the end, out of the way (only for who may change it) ---- */}
-      {editable && (
+      {/* ---- Rarely needed: at the end, out of the way. Copy: everyone who sees
+           it (and has another kitchen); trash and move: who may change it ---- */}
+      {(editable || otherKitchens.length > 0) && (
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-line pt-6">
-          <TrashButton id={recipe.id} />
-          <MoveRecipe recipeId={recipe.id} targets={kitchens.filter((k) => k.id !== recipe.group_id)} />
+          {editable && <TrashButton id={recipe.id} />}
+          {editable && <MoveRecipe recipeId={recipe.id} targets={otherKitchens} />}
+          <CopyRecipe recipeId={recipe.id} targets={otherKitchens} />
         </div>
       )}
     </article>

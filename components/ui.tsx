@@ -184,7 +184,9 @@ export function TextArea({
   );
 }
 
-// Drop-down list: label + select
+// Drop-down list: label + select. The open list looks like the site (soft
+// panel, rounded, ink) where the browser allows styling it (app/globals.css,
+// "field-select"); elsewhere it's the browser's own list.
 export function Select({
   label,
   hint,
@@ -196,7 +198,7 @@ export function Select({
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <select id={id} className={`h-12 border-line ${inputLook} ${className}`} {...props}>
+      <select id={id} className={`field-select h-12 border-line ${inputLook} ${className}`} {...props}>
         {children}
       </select>
       {hint && <Hint>{hint}</Hint>}

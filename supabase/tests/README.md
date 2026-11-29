@@ -15,3 +15,7 @@ psql -d t -v ON_ERROR_STOP=1 -f supabase/tests/family_sharing.test.sql   # ends 
 another) and checks every rule of family sharing: who sees what, who may edit,
 invites (used / expired / cancelled), last manager, moving recipes and books
 between kitchens, files, and what happens when accounts are deleted.
+
+`copy_recipe.test.sql` (on a fresh database, the same way; ends with
+"copy ok") checks copying a recipe to another kitchen and invite links that
+can be copied again.

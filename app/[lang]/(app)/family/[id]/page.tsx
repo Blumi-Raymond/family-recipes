@@ -78,6 +78,7 @@ function FamilyView({ family, locale, t }: { family: FamilyDetails; locale: Loca
             familyName={name}
             open={open.map((i) => ({
               id: i.id,
+              token: i.token,
               label: fmt(t.family.inviteRow, {
                 created: when.format(new Date(i.created_at)),
                 expires: when.format(new Date(i.expires_at)),

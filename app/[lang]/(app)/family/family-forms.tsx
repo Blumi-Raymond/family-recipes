@@ -5,7 +5,7 @@
 // nothing opens inside the page and pushes it around.
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, useTransition, type FormEvent } from "react";
-import { ConfirmButton, ConfirmDialog } from "@/components/confirm-button";
+import { ConfirmButton, ConfirmDialog, TEXT_ACTION } from "@/components/confirm-button";
 import { Dialog } from "@/components/dialog";
 import { MoreMenu } from "@/components/menu";
 import { Alert, Button, Field } from "@/components/ui";
@@ -462,7 +462,7 @@ export function InvitePanel({
 }: {
   groupId: string;
   familyName: string;
-  open: { id: string; label: string }[];
+  open: { id: string; label: string; token: string | null }[];
 }) {
   const { t } = useI18n();
   const router = useRouter();
@@ -470,6 +470,7 @@ export function InvitePanel({
   const [link, setLink] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [rowCopied, setRowCopied] = useState<string | null>(null); // an open link copied from the list
   const [pending, startTransition] = useTransition();
   // The phone's "share" sheet, where the browser has one (the server: no)
   const canShare = useSyncExternalStore(
@@ -494,9 +495,24 @@ export function InvitePanel({
         return;
       }
       // No language in the link: she opens it in the language she uses
-      setLink(`${window.location.origin}/join/${result.value.token}`);
+      setLink(linkOf(result.value.token));
       router.refresh(); // the list of open links
     });
+
+  const linkOf = (token: string) => `${window.location.origin}/join/${token}`;
+
+  // An open link from the list: straight to the clipboard; if the browser
+  // won't allow it, the same window as a new link (select / share there)
+  const copyOpen = async (id: string, token: string) => {
+    try {
+      await navigator.clipboard.writeText(linkOf(token));
+      setRowCopied(id);
+      window.setTimeout(() => setRowCopied((c) => (c === id ? null : c)), 2500);
+    } catch {
+      setCopied(false);
+      setLink(linkOf(token));
+    }
+  };
 
   const copy = async () => {
     if (!link) return;
@@ -531,6 +547,12 @@ export function InvitePanel({
             {open.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-ink-soft">
                 <span>{i.label}</span>
+                <span className="flex items-center gap-x-6">
+                {i.token && (
+                  <button type="button" className={TEXT_ACTION} onClick={() => copyOpen(i.id, i.token!)}>
+                    <span aria-live="polite">{rowCopied === i.id ? t.family.copied : t.family.copy}</span>
+                  </button>
+                )}
                 <ConfirmButton
                   trigger="text"
                   variant="secondary"
@@ -544,9 +566,11 @@ export function InvitePanel({
                     return message;
                   }}
                 />
+                </span>
               </li>
             ))}
           </ul>
+          {open.some((i) => !i.token) && <p className="text-[13px] text-ink-faint">{t.family.openLinksNote}</p>}
         </div>
       )}
 

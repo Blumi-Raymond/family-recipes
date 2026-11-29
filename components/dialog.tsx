@@ -91,7 +91,10 @@ export function Dialog({
             )}
           </div>
           {children}
-          {actions && <div className="flex flex-wrap gap-2 pt-1">{actions}</div>}
+          {/* The buttons at the end side (left in Hebrew, right in English), the
+              main one on the outer edge — the usual order in windows. Written
+              main-first, so Tab reaches it first too. */}
+          {actions && <div className="flex flex-row-reverse flex-wrap justify-start gap-2 pt-1">{actions}</div>}
         </div>
       )}
     </dialog>

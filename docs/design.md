@@ -74,7 +74,8 @@ All in `components/ui.tsx` unless noted. Build screens from these.
 - **Anything that asks something opens a window in the middle of the screen** (29.11, Blumi: boxes that opened inside
   the page and pushed it around looked bad) = `<Dialog>` (`components/dialog.tsx`, the browser's own `<dialog>`): a
   paper-light card (`rounded-photo`, thin border, soft shadow), serif title, a gray line saying what will happen, then
-  fields/choices, then the buttons (action first, then "ביטול"). The page behind dims a little and doesn't scroll;
+  fields/choices, then the buttons — at the end side (left in Hebrew, right in English), the main action on the outer
+  edge and "ביטול" next to it (30.11; written action-first, `Dialog` lays them out). The page behind dims a little and doesn't scroll;
   Escape / a click outside closes — not while saving. Errors stay inside the window. Small forms (rename, new family,
   scan allowance, tag) open in it too — never under a row.
   - "Are you sure?" = `<ConfirmButton>` / `<ConfirmDialog>` (`components/confirm-button.tsx`); focus starts on
@@ -83,7 +84,10 @@ All in `components/ui.tsx` unless noted. Build screens from these.
     the only member is offered "delete" instead; a family with recipes explains why it can't be deleted.
 - Rarely needed actions (rename, leave, delete, a member's role) = `<MoreMenu>` (`components/menu.tsx`): a round "⋯"
   button (40px, thin outline) that opens a small card of actions; the destructive one in `text-danger`. Arrow keys,
-  Escape, a click outside.
+  Escape, a click outside. It opens above the button when there's no room below (e.g. the last row on the screen).
+- Drop-down lists (`<Select>`): the open list has the same look as the "⋯" card (soft panel, rounded, ink, a quiet
+  highlight — no browser blue), and opens above the field when there's no room below. `appearance: base-select` in
+  `globals.css`: Chrome / Edge; other browsers show their own list.
 - Families: `/family` is a list of rows (initial in a circle, serif name, "4 חברות · 23 מתכונים · את מנהלת", a few
   names, an arrow); a row opens `/family/<id>` with everything: "⋯" in the title row, invite panel, members.
 - Loading = soft `bg-brand-tint` shapes with `animate-pulse` (`components/skeletons.tsx`), in the **same shape** as

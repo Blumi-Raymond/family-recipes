@@ -112,3 +112,45 @@ export async function moveCookbook(bookId: string, target: string): Promise<Fami
   if (result.ok) revalidatePath("/[lang]", "layout");
   return result.ok ? { ok: true, value: newBookId } : result;
 }
+
+// A copy of the recipe in another of her kitchens (the original stays).
+// Any member who can see it may copy it; she is the author of the copy.
+// Same steps as a move (lib/family/move.ts) — the files get new names, and
+// nothing is left unused. Returns the copy's id.
+export async function copyRecipe(recipeId: string, target: string): Promise<FamilyResult<string>> {
+  if (!isUuid(recipeId) || !isUuid(target)) return { ok: false, error: "generic" };
+  const supabase = await createClient();
+  let copyId: string | null = null;
+  const result = await moveWithFiles(
+    target,
+    {
+      async plan() {
+        const { data, error } = await supabase.rpc("copy_recipe_plan", { p_recipe_id: recipeId, p_target: target });
+        if (error) {
+          console.error("copy_recipe_plan error:", error.code, error.message);
+          return { ok: false, error: familyErrorKey(error) };
+        }
+        const files = filesOf(data);
+        return files ? { ok: true, files } : { ok: false, error: "generic" };
+      },
+      async move(files) {
+        const { data, error } = await supabase.rpc("copy_recipe", {
+          p_recipe_id: recipeId,
+          p_target: target,
+          p_files: files,
+        });
+        if (error) {
+          console.error("copy_recipe error:", error.code, error.message);
+          return { ok: false, error: familyErrorKey(error) };
+        }
+        const id = (data as { id?: unknown } | null)?.id;
+        if (typeof id === "string") copyId = id;
+        return { ok: true, unused: [] };
+      },
+    },
+    storageOf(supabase),
+  );
+  if (!result.ok) return result;
+  revalidatePath("/[lang]", "layout");
+  return copyId ? { ok: true, value: copyId } : { ok: false, error: "generic" };
+}
