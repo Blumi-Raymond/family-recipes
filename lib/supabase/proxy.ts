@@ -45,11 +45,13 @@ export async function updateSession(request: NextRequest, locale: Locale | null)
   const signupPath = localePath(lang, "/signup");
   // Pages anyone can open, logged in or not (an invite link shows which
   // family invited her before she logs in)
-  // (and the privacy policy, which Google links to from its login screen)
+  // (and the privacy policy, which Google links to from its login screen,
+  // and "forgot password" — also when logged in: she may have forgotten it)
   const isPublic =
     path === loginPath ||
     path === signupPath ||
     path === localePath(lang, "/privacy") ||
+    path === localePath(lang, "/forgot-password") ||
     path.startsWith(localePath(lang, "/join/")) ||
     locale === null;
 

@@ -15,7 +15,7 @@ import { countWaitingRecipes } from "@/lib/data/scan";
 import { fmt, localePath } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 
-// The quiet link beside the language switch (admin)
+// The quiet links beside the language switch (admin, password)
 const headerLink =
   "inline-flex h-10 items-center rounded-field px-2 text-sm text-ink-soft transition-colors hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand/40";
 
@@ -50,6 +50,9 @@ export default async function AppLayout({ children }: LayoutProps<"/[lang]">) {
             <Suspense fallback={null}>
               <AdminLink />
             </Suspense>
+            <Link href={localePath(locale, "/password")} className={headerLink}>
+              {t.nav.password}
+            </Link>
             <LanguageSwitch />
             <SignOutButton locale={locale} label={t.nav.signOut} />
           </div>

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useActionState } from "react";
-import { Alert, Button, Divider, Field } from "@/components/ui";
+import { useActionState, useState } from "react";
+import { Alert, Button, Divider, Field, textAction } from "@/components/ui";
 import { signIn, type AuthFormState } from "@/lib/auth/actions";
 import { MIN_PASSWORD } from "@/lib/auth/errors";
 import { useI18n } from "@/lib/i18n/client";
@@ -27,6 +27,11 @@ export function LoginForm({
   if (state.email) signupQuery.set("email", state.email);
   if (next) signupQuery.set("next", next);
   const signupHref = localePath(locale, "/signup") + (signupQuery.size ? `?${signupQuery}` : "");
+  // "Forgot password" takes along the email she typed (not sent yet)
+  const [typedEmail, setTypedEmail] = useState(initialEmail);
+  const shownEmail = typedEmail.trim() || state.email || "";
+  const forgotHref =
+    localePath(locale, "/forgot-password") + (shownEmail ? `?email=${encodeURIComponent(shownEmail)}` : "");
   // Email/password are typed left-to-right; in Hebrew keep them aligned right
   const ltrField = locale === "he" ? "text-right" : "";
 
@@ -50,19 +55,25 @@ export function LoginForm({
           placeholder="name@gmail.com"
           required
           defaultValue={state.email}
+          onChange={(e) => setTypedEmail(e.target.value)}
           invalid={state.notRegistered}
           className={ltrField}
         />
-        <Field
-          id="password"
-          name="password"
-          type="password"
-          label={t.auth.password}
-          dir="ltr"
-          autoComplete="current-password"
-          required
-          className={ltrField}
-        />
+        <div className="flex flex-col gap-2">
+          <Field
+            id="password"
+            name="password"
+            type="password"
+            label={t.auth.password}
+            dir="ltr"
+            autoComplete="current-password"
+            required
+            className={ltrField}
+          />
+          <Link href={forgotHref} className={textAction("soft", "self-start text-[13px]")}>
+            {t.login.forgot}
+          </Link>
+        </div>
 
         {state.error && (
           <Alert>

@@ -1,4 +1,5 @@
-// Google login (and the confirmation email, if turned on) lands here.
+// Google login, the "forgot password" email and the confirmation email (if
+// turned on) land here.
 // Supabase adds ?code=..., which we exchange for a login session (cookies).
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -19,6 +20,9 @@ export async function GET(request: NextRequest) {
     console.error("Auth callback error:", error.code, error.message);
   }
 
-  // No code, an expired link, or the link was opened in a different browser
+  // No code, an expired link, or the link was opened in a different browser.
+  // A "forgot password" link -> back to that page to ask for a new link.
+  const reset = /^\/(he|en)\/password$/.exec(next);
+  if (reset) return NextResponse.redirect(`${origin}/${reset[1]}/forgot-password?error=link`);
   return NextResponse.redirect(`${origin}/login?error=link`);
 }

@@ -17,6 +17,11 @@ const KEYS: Record<string, AuthErrorKey> = {
   signup_disabled: "signupDisabled",
   over_email_send_rate_limit: "tooManyEmails",
   over_request_rate_limit: "tooManyRequests",
+  same_password: "samePassword",
+  reauthentication_needed: "reauthNeeded",
+  current_password_mismatch: "wrongCurrentPassword",
+  // Supabase's built-in sender (no own SMTP yet) only emails the project team
+  email_address_not_authorized: "emailSendingOff",
 };
 
 export function authErrorKey(error: { code?: string; message: string }): AuthErrorKey {

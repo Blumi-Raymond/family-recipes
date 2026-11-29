@@ -2,12 +2,12 @@
 // Server Actions for login / sign-up / Google / logout.
 // Errors are returned as keys (authErrors in lib/i18n/dictionaries),
 // so the form shows them in the page's language.
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { actionLocale } from "@/lib/i18n/action-locale";
 import { localePath } from "@/lib/i18n/config";
 import { MIN_PASSWORD, authErrorKey, type AuthErrorKey } from "./errors";
+import { loginMethods, siteOrigin } from "./login-methods";
 import { safeNext } from "./safe-next";
 
 export type AuthFormState = {
@@ -25,21 +25,6 @@ function text(formData: FormData, key: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-async function siteOrigin() {
-  const h = await headers();
-  return h.get("origin") ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
-}
-
-// Which ways can this email log in? null = not registered, undefined = unknown.
-async function loginMethods(email: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("login_methods", { p_email: email });
-  if (error) {
-    console.error("login_methods error:", error.message);
-    return undefined; // unknown — fall back to a general message
-  }
-  return data;
-}
 
 // ---------------------------------------------------------------------
 // Log in with email + password
