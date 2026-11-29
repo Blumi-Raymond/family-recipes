@@ -688,6 +688,36 @@ const en: Dictionary = {
     restoring: "Restoring...",
   },
 
+  privacy: {
+    metaTitle: "Privacy policy",
+    link: "Privacy policy",
+    title: "Privacy policy",
+    updated: "Updated: November 2026",
+    back: "Back to the site",
+    sections: [
+      {
+        title: "What is stored",
+        body: "Your name and email address (from Google or the sign-up form), and the recipes, books, photos, pages, tags, favorites and families you add or join.",
+      },
+      {
+        title: "Who can see it",
+        body: "Recipes in your private kitchen are visible only to you. Recipes in a family kitchen are visible to that family's members. Permissions are enforced in the database itself, not just on screen.",
+      },
+      {
+        title: "Where it is kept",
+        body: "Data is stored with Supabase (servers in Europe) and the site is hosted on Vercel. For automatic scanning and translation, the page photo or recipe text is sent to Anthropic for processing and is not used for anything else.",
+      },
+      {
+        title: "What we don't do",
+        body: "No selling or sharing of data, no ads and no tracking. Cookies are used only to keep you signed in.",
+      },
+      {
+        title: "Deletion and contact",
+        body: "A deleted recipe goes to the recycle bin and is erased after 30 days. To delete your account and all its data, or with any question: {email}",
+      },
+    ],
+  },
+
   authShell: {
     tagline: "Your kitchen, organized",
     headline1: "Every recipe you love,",

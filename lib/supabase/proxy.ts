@@ -45,8 +45,13 @@ export async function updateSession(request: NextRequest, locale: Locale | null)
   const signupPath = localePath(lang, "/signup");
   // Pages anyone can open, logged in or not (an invite link shows which
   // family invited her before she logs in)
+  // (and the privacy policy, which Google links to from its login screen)
   const isPublic =
-    path === loginPath || path === signupPath || path.startsWith(localePath(lang, "/join/")) || locale === null;
+    path === loginPath ||
+    path === signupPath ||
+    path === localePath(lang, "/privacy") ||
+    path.startsWith(localePath(lang, "/join/")) ||
+    locale === null;
 
   // A redirect that keeps any refreshed session cookies
   const redirectTo = (pathname: string, next?: string) => {

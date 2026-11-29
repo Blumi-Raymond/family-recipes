@@ -1,9 +1,11 @@
 // Frame for the login and sign-up screens (design A1):
 // form on one side, a tinted panel with the message on the other.
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { localePath } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { LanguageSwitch } from "./language-switch";
-import { Logo } from "./ui";
+import { Logo, textAction } from "./ui";
 
 const icons = {
   scan: (
@@ -33,7 +35,7 @@ export async function AuthShell({
   subtitle: string;
   children: ReactNode;
 }) {
-  const { t } = await getI18n();
+  const { locale, t } = await getI18n();
   const features = [
     { text: t.authShell.featureScan, icon: icons.scan },
     { text: t.authShell.featureSearch, icon: icons.search },
@@ -56,6 +58,9 @@ export async function AuthShell({
             {children}
           </div>
         </div>
+        <Link href={localePath(locale, "/privacy")} className={textAction("soft", "self-start text-[13px]")}>
+          {t.privacy.link}
+        </Link>
       </main>
 
       <aside className="m-4 hidden min-w-0 flex-1 flex-col justify-between rounded-[28px] border border-line bg-surface/70 p-16 lg:flex">
