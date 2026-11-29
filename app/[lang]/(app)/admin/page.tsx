@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { chipClass, EmptyState, PageHeader } from "@/components/ui";
+import { buttonClass, chipClass, EmptyState, PageHeader } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 import { currentMonth, formatBytes, formatUsd, monthRange, shiftMonth } from "@/lib/admin/format";
 import { adminFamilies, adminSetup, adminStorage, adminTags, adminUsage, adminUsers, isAdmin, type AdminUsage } from "@/lib/data/admin";
@@ -25,7 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const box = "rounded-photo border border-line bg-surface/60 p-5 sm:p-6";
-const list = "flex flex-col divide-y divide-line rounded-photo border border-line bg-surface/60";
+// Lists: separate rounded rows, like every list on the site (trash, families)
+const list = "flex flex-col gap-3 [&>li]:rounded-photo [&>li]:border [&>li]:border-line [&>li]:bg-surface/60";
 const sectionTitle = "font-serif text-[24px] font-normal leading-tight";
 const meta = "text-[13px] tracking-wide text-ink-faint";
 
@@ -143,7 +144,7 @@ async function Usage({ locale, t, month }: SectionProps & { month: string }) {
   const scans = sumOf(usage.totals, "scan");
   const translations = sumOf(usage.totals, "translate");
   const href = (m: string) => `${localePath(locale, "/admin")}?tab=usage&month=${m}`;
-  const monthLink = "inline-flex h-10 items-center rounded-full border border-ink/20 px-4 text-sm transition-colors hover:border-ink/40 outline-none focus-visible:ring-2 focus-visible:ring-brand/40";
+  const monthLink = buttonClass("secondary", "sm", false, "px-4");
   const reason = (code: string | null) =>
     (t.admin.errorCodes as Record<string, string>)[code ?? "other"] ?? `${t.admin.errorCodes.other} (${code})`;
 
@@ -199,7 +200,7 @@ async function Usage({ locale, t, month }: SectionProps & { month: string }) {
             <h3 className={sectionTitle}>{t.admin.byUser}</h3>
             <ul className={list}>
               {usage.by_user.map((u) => (
-                <li key={u.user_id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3.5 text-sm sm:px-6">
+                <li key={u.user_id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-4 text-sm sm:px-6">
                   <bdi dir="ltr">{u.email ?? u.user_id}</bdi>
                   <span className="text-ink-soft">
                     {fmt(t.admin.userLine, { scans: u.scans, translations: u.translations, cost: formatUsd(u.cost_usd) })}
@@ -216,7 +217,7 @@ async function Usage({ locale, t, month }: SectionProps & { month: string }) {
             ) : (
               <ul className={list}>
                 {usage.failures.map((f, i) => (
-                  <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-3.5 text-sm sm:px-6">
+                  <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-4 text-sm sm:px-6">
                     <span>
                       <span className="font-medium">{t.admin.kinds[f.kind]}</span> · {reason(f.error_code)}
                     </span>
@@ -290,7 +291,7 @@ async function Storage({ t }: { t: Dictionary }) {
       {s.by_kind.length > 0 && (
         <ul className={list}>
           {s.by_kind.map((k) => (
-            <li key={k.kind} className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3.5 text-sm sm:px-6">
+            <li key={k.kind} className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-4 text-sm sm:px-6">
               <span className="font-medium">{kindName(k.kind)}</span>
               <span className="text-ink-soft">
                 {fmt(t.admin.storageTotal, { files: k.files, size: formatBytes(k.bytes) })}

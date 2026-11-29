@@ -47,17 +47,6 @@ function FormButtons({ pending, onCancel }: { pending: boolean; onCancel: () => 
 
 const formBox = "flex flex-col gap-4";
 
-// The first letter in a thin circle (like a recipe without a photo)
-function Initial({ text }: { text: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="flex size-11 shrink-0 items-center justify-center rounded-full border border-ink/20 font-serif text-[20px] uppercase text-ink-soft"
-    >
-      {text.trim().charAt(0)}
-    </span>
-  );
-}
 
 // ---------------------------------------------------------------------
 // One user
@@ -75,13 +64,12 @@ export function UserRow({ user: u }: { user: AdminUser }) {
   const name = u.display_name || u.email;
 
   return (
-    <li className="px-5 py-5 sm:px-6">
+    <li className="px-5 py-4 sm:px-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 gap-4">
-          <Initial text={name} />
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
-              <bdi className="font-serif text-[20px] leading-tight">{name}</bdi>
+              <bdi className="font-serif text-[19px] leading-snug">{name}</bdi>
               {u.is_admin && <Badge>{t.admin.adminBadge}</Badge>}
             </div>
             {u.display_name && (
