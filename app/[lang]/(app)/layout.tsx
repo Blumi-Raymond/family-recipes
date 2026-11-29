@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { LanguageSwitch } from "@/components/language-switch";
 import { MainNav } from "@/components/main-nav";
 import { NavProgress } from "@/components/nav-progress";
+import { ScrollToTop } from "@/components/scroll-to-top";
 import { SignOutButton } from "@/components/sign-out-button";
 import { Logo } from "@/components/ui";
 import { isAdmin } from "@/lib/data/admin";
@@ -23,6 +24,10 @@ export default async function AppLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <div className="flex flex-1 flex-col">
       <NavProgress />
+      {/* Reads the address: inside Suspense (cacheComponents) */}
+      <Suspense fallback={null}>
+        <ScrollToTop />
+      </Suspense>
       {/* Computer: the header stays on top while scrolling (one row, --spacing-header).
           Phone: it scrolls away (two rows would take too much of the screen). */}
       <header className="border-b border-line lg:sticky lg:top-0 lg:z-20 lg:bg-paper/90 lg:backdrop-blur">
