@@ -117,13 +117,23 @@ export async function translateRecipe(supabase: Supabase, id: string): Promise<T
     schema: TRANSLATION_JSON_SCHEMA,
     images: [],
   });
+  const cost =
+    result.inputTokens != null && result.outputTokens != null
+      ? estimateCostUsd(result.model, result.inputTokens, result.outputTokens)
+      : null;
+  // Every paid call goes to the admin's usage log (also failures)
+  const log = (error: string | null) =>
+    logTranslation(supabase, { recipeId: id, model: result.model, error, inputTokens: result.inputTokens, outputTokens: result.outputTokens, costUsd: cost });
+
   if (!result.ok) {
     console.error(`translateRecipe ${id} failed: ${result.error} (${result.detail})`);
+    await log(result.error);
     return "failed";
   }
   const translated = readTranslation(result.text, recipe);
   if (!translated) {
     console.error(`translateRecipe ${id}: the answer doesn't fit the recipe`);
+    await log("mismatch");
     return "failed";
   }
 
@@ -137,15 +147,38 @@ export async function translateRecipe(supabase: Supabase, id: string): Promise<T
       model: result.model,
       input_tokens: result.inputTokens,
       output_tokens: result.outputTokens,
-      cost_usd: estimateCostUsd(result.model, result.inputTokens, result.outputTokens),
+      cost_usd: cost,
     },
     { onConflict: "recipe_id,language" },
   );
   if (error) {
     console.error("translateRecipe: save error:", error.code, error.message);
+    await log("save_failed");
     return "failed";
   }
+  await log(null);
   return "done";
+}
+
+// Never breaks a translation: before the admin migration runs the function
+// is missing (logged once per call, quietly).
+async function logTranslation(
+  supabase: Supabase,
+  e: { recipeId: string; model: string; error: string | null; inputTokens: number | null; outputTokens: number | null; costUsd: number | null },
+) {
+  try {
+    const { error } = await supabase.rpc("log_translation", {
+      p_recipe_id: e.recipeId,
+      p_model: e.model,
+      p_error: e.error,
+      p_input_tokens: e.inputTokens,
+      p_output_tokens: e.outputTokens,
+      p_cost_usd: e.costUsd,
+    });
+    if (error && error.code !== "PGRST202") console.error("log_translation error:", error.code, error.message);
+  } catch (err) {
+    console.error("log_translation failed:", err);
+  }
 }
 
 // ---------------------------------------------------------------------

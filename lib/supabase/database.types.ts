@@ -437,6 +437,68 @@ export type Database = {
         Args: Record<string, never>;
         Returns: { allowed: boolean; daily_limit: number; used_today: number; credits: number }[];
       };
+      // --- Admin (migration 20261129200000_admin.sql) ---
+      // Each admin_* function refuses anyone not in app_admins (error AD001).
+      is_admin: { Args: Record<string, never>; Returns: boolean };
+      // A paid translation call (p_error null = succeeded). Only users allowed to translate.
+      log_translation: {
+        Args: {
+          p_recipe_id: string;
+          p_model: string;
+          p_error: string | null;
+          p_input_tokens: number | null;
+          p_output_tokens: number | null;
+          p_cost_usd: number | null;
+        };
+        Returns: undefined;
+      };
+      admin_users: {
+        Args: Record<string, never>;
+        Returns: {
+          user_id: string;
+          email: string;
+          display_name: string;
+          provider: string;
+          created_at: string;
+          last_sign_in_at: string | null;
+          is_admin: boolean;
+          recipes: number;
+          trashed: number;
+          books: number;
+          scan_allowed: boolean;
+          daily_limit: number;
+          scan_credits: number;
+          scan_note: string | null;
+          scans_today: number;
+          scans_30d: number;
+        }[];
+      };
+      // p_daily_limit null = take scanning away. AD002 = out of range / no such user.
+      admin_set_scan_allowance: {
+        Args: { p_user_id: string; p_daily_limit: number | null; p_credits: number | null; p_note: string | null };
+        Returns: undefined;
+      };
+      // Dates as "YYYY-MM-DD" (Israel time, p_to included). Shape: lib/data/admin.ts (AdminUsage)
+      admin_usage: { Args: { p_from: string; p_to: string }; Returns: Json };
+      admin_tags: {
+        Args: Record<string, never>;
+        Returns: {
+          id: string;
+          slug: string;
+          name_he: string;
+          name_en: string;
+          category: "protein" | "dish" | "occasion" | "other";
+          recipes: number;
+        }[];
+      };
+      // p_id null = new tag; returns its id. AD002 bad values, AD003 same name exists, AD004 no such tag.
+      admin_save_tag: {
+        Args: { p_id: string | null; p_name_he: string; p_name_en: string; p_category: string };
+        Returns: string;
+      };
+      admin_delete_tag: { Args: { p_id: string }; Returns: undefined };
+      // Shape: lib/data/admin.ts (AdminStorage)
+      admin_storage: { Args: Record<string, never>; Returns: Json };
     };
     Enums: {
       content_language: ContentLanguage;
