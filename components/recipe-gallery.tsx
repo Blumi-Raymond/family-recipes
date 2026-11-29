@@ -65,7 +65,7 @@ export function RecipeGallery({ items, title }: { items: GalleryItem[]; title: s
         onClick={openLarge}
         aria-label={`${nameOf(item, current)} — ${t.recipe.enlarge}`}
         className={
-          `group relative block w-full overflow-hidden rounded-photo ${focusRing} focus-visible:ring-offset-2 ` +
+          `group relative block w-full cursor-zoom-in overflow-hidden rounded-photo ${focusRing} focus-visible:ring-offset-2 ` +
           "shadow-[0_30px_60px_-35px_rgb(29_28_26_/_0.45)]"
         }
       >

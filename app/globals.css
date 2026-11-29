@@ -1,6 +1,37 @@
 @import "tailwindcss";
 
 /*
+ * Cursor (29.11): Tailwind's reset gives buttons the plain arrow. Everything
+ * you can click shows the hand; things that are off show "not allowed".
+ * Exceptions in the component itself: zoom-in on a photo that enlarges,
+ * cursor-wait on a button that is saving (ui.tsx).
+ */
+@layer base {
+  a[href],
+  button,
+  summary,
+  select,
+  label:has(input[type="checkbox"], input[type="radio"], input[type="file"]),
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="submit"],
+  input[type="button"],
+  [role="button"],
+  [role="tab"],
+  [role="checkbox"],
+  [role="switch"],
+  [role="option"],
+  [role="menuitem"] {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/*
  * Design tokens — "olive" (design A1). Use ONLY these colors across the site.
  * In Tailwind classes they appear as: bg-brand, text-ink, border-line, etc.
  * Full guide: docs/design.md

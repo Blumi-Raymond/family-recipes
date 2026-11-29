@@ -529,7 +529,11 @@ function PasteSteps({
                 className="inline-flex h-10 items-center rounded-field border border-line px-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-tint outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
               >
                 {t.scanReview.openChat}
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ms-2 rtl:-scale-x-100">
+                  <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+                </svg>
               </a>
+              <p className="mt-2 max-w-xl text-[13px] text-ink-faint">{t.scanReview.openChatHint}</p>
             </div>
           </div>
         </li>

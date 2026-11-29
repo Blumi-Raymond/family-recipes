@@ -88,7 +88,7 @@ export function PagePicker({
 
   const canAdd = pages.length + uploading < max;
   const linkButton =
-    "font-medium underline-offset-4 hover:underline disabled:cursor-default disabled:opacity-40 disabled:no-underline " +
+    "font-medium underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline " +
     "rounded outline-none focus-visible:ring-2 focus-visible:ring-brand/40";
 
   return (

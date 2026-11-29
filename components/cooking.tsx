@@ -4,7 +4,8 @@
 //   - are kept on THIS device per recipe (localStorage), so a refresh, a closed
 //     tab or a locked phone loses nothing;
 //   - clear themselves 12 hours after the last tick, so the next time she
-//     cooks it starts clean — or at once with "Clear";
+//     cooks it starts clean — or at once with "Clear" (each list clears only
+//     itself: clearing the steps keeps the ingredients she already put in);
 //   - are dropped if the recipe changed (a different number of lines);
 //   - are not in the database: they are hers, on her device.
 // The next step that isn't done yet is shown a little stronger.
@@ -23,7 +24,7 @@ type Cooking = {
   counts: [number, number];
   toggleIng: (i: number) => void;
   toggleStep: (i: number) => void;
-  clear: () => void;
+  clear: (kind: "ing" | "steps") => void;
 };
 
 const CookingContext = createContext<Cooking | null>(null);
@@ -112,7 +113,10 @@ export function CookingProvider({
       counts,
       toggleIng: (i) => write(recipeId, counts, flip(marks.ing, i), marks.steps),
       toggleStep: (i) => write(recipeId, counts, marks.ing, flip(marks.steps, i)),
-      clear: () => write(recipeId, counts, new Set(), new Set()),
+      clear: (kind) =>
+        kind === "ing"
+          ? write(recipeId, counts, new Set(), marks.steps)
+          : write(recipeId, counts, marks.ing, new Set()),
     };
   }, [marks, counts, recipeId]);
 
@@ -125,22 +129,22 @@ function useCooking(): Cooking {
   return c;
 }
 
-// The small line next to "Ingredients" / "Method": a hint before she starts,
-// then "4 of 9 · Clear". Same height either way (nothing moves).
+// The small line next to "Ingredients" / "Method": a hint until something in
+// THIS list is marked, then "4 of 9 · Clear" — and Clear empties only this
+// list. Same height either way (nothing moves).
 export function CookingStatus({ kind, hint }: { kind: "ing" | "steps"; hint: string }) {
   const { t } = useI18n();
   const c = useCooking();
   const done = kind === "ing" ? c.ing.size : c.steps.size;
   const total = kind === "ing" ? c.counts[0] : c.counts[1];
-  const started = c.ing.size + c.steps.size > 0;
-  if (!started) return <span className="text-[12px] text-ink-faint">{hint}</span>;
+  if (done === 0) return <span className="text-[12px] text-ink-faint">{hint}</span>;
   return (
     <span className="flex items-center gap-2 text-[12px] text-ink-faint">
       <span role="status">{fmt(t.recipe.progress, { n: done, total })}</span>
       <span aria-hidden="true">·</span>
       <button
         type="button"
-        onClick={c.clear}
+        onClick={() => c.clear(kind)}
         className="rounded-field text-ink underline decoration-line underline-offset-4 outline-none hover:decoration-ink focus-visible:ring-2 focus-visible:ring-brand/40"
       >
         {t.recipe.clearMarks}
