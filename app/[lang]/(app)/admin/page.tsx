@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Badge, EmptyState, PageHeader } from "@/components/ui";
+import { EmptyState, PageHeader } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 import { currentMonth, formatBytes, formatUsd, monthRange, shiftMonth } from "@/lib/admin/format";
 import { adminSetup, adminStorage, adminTags, adminUsage, adminUsers, isAdmin, type AdminUsage } from "@/lib/data/admin";
@@ -14,7 +14,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/he";
 import { getI18n } from "@/lib/i18n/server";
 import { DEFAULT_SCAN_MODEL } from "@/lib/scan/anthropic";
 import { DEFAULT_TRANSLATE_MODEL } from "@/lib/translate/server";
-import { DeleteTagButton, NewTagForm, ScanAllowanceEditor, TagEditor } from "./admin-forms";
+import { NewTag, TagRow, UserRow } from "./admin-forms";
 
 const TABS = ["users", "usage", "tags", "storage", "family"] as const;
 type Tab = (typeof TABS)[number];
@@ -24,7 +24,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.admin.title };
 }
 
-const box = "rounded-photo border border-line bg-surface/60 p-5";
+const box = "rounded-photo border border-line bg-surface/60 p-5 sm:p-6";
+const list = "flex flex-col divide-y divide-line rounded-photo border border-line bg-surface/40";
+const sectionTitle = "font-serif text-[24px] font-normal leading-tight";
+const meta = "text-[13px] tracking-wide text-ink-faint";
 
 function dateFormat(locale: Locale, withTime = false) {
   return new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-GB", {
@@ -45,15 +48,15 @@ async function Admin({ searchParams }: PageProps<"/[lang]/admin">) {
 
   return (
     <div className="flex flex-col">
-      <PageHeader title={t.admin.title} subtitle={t.admin.subtitle} />
-      <nav aria-label={t.admin.title} className="-mt-4 mb-8 flex flex-wrap gap-1">
+      <PageHeader title={t.admin.title} />
+      <nav aria-label={t.admin.title} className="-mt-6 mb-10 flex flex-wrap gap-x-1 gap-y-0">
         {TABS.map((name) => (
           <Link
             key={name}
             href={`${localePath(locale, "/admin")}?tab=${name}`}
             aria-current={tab === name ? "page" : undefined}
             className={
-              "inline-flex h-10 items-center rounded-field px-3 text-[15px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand/40 " +
+              "inline-flex h-10 items-center rounded-field px-2.5 text-[15px] first:ps-0 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand/40 " +
               (tab === name ? "font-medium text-ink underline decoration-1 underline-offset-[10px]" : "text-ink-soft hover:text-ink")
             }
           >
@@ -72,46 +75,14 @@ async function Admin({ searchParams }: PageProps<"/[lang]/admin">) {
 
 type SectionProps = { locale: Locale; t: Dictionary };
 
-async function Users({ locale, t }: SectionProps) {
+async function Users({ t }: SectionProps) {
   const users = await adminUsers();
-  const date = dateFormat(locale);
   return (
     <section className="flex flex-col gap-4">
-      <p className="text-[13px] tracking-wide text-ink-faint">{fmt(t.admin.usersCount, { n: users.length })}</p>
-      <ul className="flex flex-col divide-y divide-line rounded-photo border border-line">
+      <p className={meta}>{fmt(t.admin.usersCount, { n: users.length })}</p>
+      <ul className={list}>
         {users.map((u) => (
-          <li key={u.user_id} className="flex flex-col gap-3 px-5 py-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="flex min-w-0 flex-col gap-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold">{u.display_name || u.email}</span>
-                {u.is_admin && <Badge>{t.nav.admin}</Badge>}
-              </div>
-              <bdi dir="ltr" className="text-sm text-ink-soft">{u.email}</bdi>
-              <p className="text-[13px] text-ink-faint">
-                {u.provider === "google" ? t.admin.viaGoogle : t.admin.viaEmail} ·{" "}
-                {fmt(t.admin.joined, { date: date.format(new Date(u.created_at)) })} ·{" "}
-                {u.last_sign_in_at ? fmt(t.admin.lastSeen, { date: date.format(new Date(u.last_sign_in_at)) }) : t.admin.never}
-              </p>
-              <p className="text-[13px] text-ink-faint">
-                {fmt(t.admin.counts, { recipes: u.recipes, trashed: u.trashed, books: u.books })}
-              </p>
-            </div>
-            <div className="flex flex-col items-start gap-2 lg:max-w-sm lg:items-end">
-              <p className="text-sm">
-                {u.scan_allowed
-                  ? fmt(t.admin.scanOn, { limit: u.daily_limit, today: u.scans_today, month: u.scans_30d })
-                  : t.admin.scanOff}
-                {u.scan_allowed && u.scan_credits > 0 && <> {fmt(t.admin.credits, { n: u.scan_credits })}</>}
-              </p>
-              {u.scan_note && <p className="text-[13px] text-ink-faint">{u.scan_note}</p>}
-              <ScanAllowanceEditor
-                userId={u.user_id}
-                limit={u.scan_allowed ? String(u.daily_limit) : ""}
-                credits={u.scan_allowed && u.scan_credits > 0 ? String(u.scan_credits) : ""}
-                note={u.scan_note ?? ""}
-              />
-            </div>
-          </li>
+          <UserRow key={u.user_id} user={u} />
         ))}
       </ul>
     </section>
@@ -150,20 +121,11 @@ async function Usage({ locale, t, month }: SectionProps & { month: string }) {
 
   return (
     <section className="flex flex-col gap-6">
-      <div className={box}>
-        <h2 className="mb-2 font-serif text-[22px]">{t.admin.setupTitle}</h2>
-        <ul className="flex flex-col gap-1 text-sm text-ink-soft">
-          <li>{setup.scanKey ? t.admin.keyOn : t.admin.keyOff}</li>
-          <li dir="auto">{fmt(t.admin.scanModel, { model: setup.scanModel ?? fmt(t.admin.defaultModel, { model: DEFAULT_SCAN_MODEL }) })}</li>
-          <li dir="auto">{fmt(t.admin.translateModel, { model: setup.translateModel ?? fmt(t.admin.defaultModel, { model: DEFAULT_TRANSLATE_MODEL }) })}</li>
-        </ul>
-      </div>
-
       <div className="flex flex-wrap items-center gap-3">
         <Link href={href(shiftMonth(month, -1))} className={monthLink}>
           {t.admin.prevMonth}
         </Link>
-        <h2 className="min-w-40 text-center font-serif text-[24px]">{monthName}</h2>
+        <h2 className={`min-w-44 text-center ${sectionTitle}`}>{monthName}</h2>
         {month < now ? (
           <Link href={href(shiftMonth(month, 1))} className={monthLink}>
             {t.admin.nextMonth}
@@ -185,12 +147,13 @@ async function Usage({ locale, t, month }: SectionProps & { month: string }) {
               [t.admin.translations, translations],
             ] as const).map(([title, s]) => (
               <div key={title} className={box}>
-                <h3 className="font-serif text-[22px]">{title}</h3>
-                <p className="mt-1 text-sm">
+                <p className={meta}>{title}</p>
+                <p className="mt-2 font-serif text-[40px] leading-none">{s.succeeded + s.failed + s.pending}</p>
+                <p className="mt-3 text-sm text-ink-soft">
                   {s.succeeded} {t.admin.succeeded} · {s.failed} {t.admin.failed}
                   {s.pending > 0 && <> · {s.pending} {t.admin.pending}</>}
                 </p>
-                <p className="mt-1 text-sm">
+                <p className="mt-1 text-sm text-ink-soft">
                   {t.admin.cost}: {formatUsd(s.cost)}
                 </p>
                 <p className="mt-1 text-[13px] text-ink-faint">
@@ -200,15 +163,15 @@ async function Usage({ locale, t, month }: SectionProps & { month: string }) {
             ))}
           </div>
           <div>
-            <p className="font-medium">{fmt(t.admin.totalCost, { cost: formatUsd(scans.cost + translations.cost) })}</p>
+            <p className="font-serif text-[20px]">{fmt(t.admin.totalCost, { cost: formatUsd(scans.cost + translations.cost) })}</p>
             <p className="text-[13px] text-ink-faint">{t.admin.costNote}</p>
           </div>
 
           <div className="flex flex-col gap-3">
-            <h3 className="font-serif text-[22px]">{t.admin.byUser}</h3>
-            <ul className="flex flex-col divide-y divide-line rounded-photo border border-line">
+            <h3 className={sectionTitle}>{t.admin.byUser}</h3>
+            <ul className={list}>
               {usage.by_user.map((u) => (
-                <li key={u.user_id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3 text-sm">
+                <li key={u.user_id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3.5 text-sm sm:px-6">
                   <bdi dir="ltr">{u.email ?? u.user_id}</bdi>
                   <span className="text-ink-soft">
                     {fmt(t.admin.userLine, { scans: u.scans, translations: u.translations, cost: formatUsd(u.cost_usd) })}
@@ -219,13 +182,13 @@ async function Usage({ locale, t, month }: SectionProps & { month: string }) {
           </div>
 
           <div className="flex flex-col gap-3">
-            <h3 className="font-serif text-[22px]">{t.admin.failures}</h3>
+            <h3 className={sectionTitle}>{t.admin.failures}</h3>
             {usage.failures.length === 0 ? (
               <p className="text-sm text-ink-soft">{t.admin.noFailures}</p>
             ) : (
-              <ul className="flex flex-col divide-y divide-line rounded-photo border border-line">
+              <ul className={list}>
                 {usage.failures.map((f, i) => (
-                  <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-3 text-sm">
+                  <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-3.5 text-sm sm:px-6">
                     <span>
                       <span className="font-medium">{t.admin.kinds[f.kind]}</span> · {reason(f.error_code)}
                     </span>
@@ -239,40 +202,40 @@ async function Usage({ locale, t, month }: SectionProps & { month: string }) {
           </div>
         </>
       )}
+
+      <div className="flex flex-col gap-1 border-t border-line pt-6 text-[13px] text-ink-faint">
+        <p className="font-medium text-ink-soft">{t.admin.setupTitle}</p>
+        <p>{setup.scanKey ? t.admin.keyOn : t.admin.keyOff}</p>
+        <p>
+          {fmt(t.admin.scanModel, { model: setup.scanModel ?? fmt(t.admin.defaultModel, { model: DEFAULT_SCAN_MODEL }) })}
+        </p>
+        <p>
+          {fmt(t.admin.translateModel, {
+            model: setup.translateModel ?? fmt(t.admin.defaultModel, { model: DEFAULT_TRANSLATE_MODEL }),
+          })}
+        </p>
+      </div>
     </section>
   );
 }
 
-async function Tags({ locale, t }: SectionProps) {
+async function Tags({ t }: SectionProps) {
   const tags = await adminTags();
   const categories = ["protein", "dish", "occasion", "other"] as const;
   return (
-    <section className="flex flex-col gap-6">
-      <p className="max-w-2xl text-sm text-ink-soft">{t.admin.tagsHint}</p>
-      <NewTagForm />
+    <section className="flex flex-col gap-8">
+      <NewTag>
+        <p className="max-w-xl text-sm text-ink-soft">{t.admin.tagsHint}</p>
+      </NewTag>
       {categories.map((cat) => {
-        const list = tags.filter((x) => x.category === cat);
-        if (list.length === 0) return null;
+        const inCat = tags.filter((x) => x.category === cat);
+        if (inCat.length === 0) return null;
         return (
           <div key={cat} className="flex flex-col gap-3">
-            <h2 className="font-serif text-[22px]">{t.tagCategories[cat]}</h2>
-            <ul className="flex flex-col divide-y divide-line rounded-photo border border-line">
-              {list.map((tag) => (
-                <li key={tag.id} className="flex flex-col gap-3 px-5 py-3">
-                  <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-                    <div className="flex min-w-0 flex-col">
-                      <span className="font-medium">{locale === "he" ? tag.name_he : tag.name_en}</span>
-                      <span className="text-[13px] text-ink-faint">
-                        <bdi>{locale === "he" ? tag.name_en : tag.name_he}</bdi> ·{" "}
-                        {tag.recipes === 0 ? t.admin.inNoRecipes : fmt(t.admin.inRecipes, { n: tag.recipes })}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-start gap-2">
-                      <TagEditor tag={tag} />
-                      <DeleteTagButton id={tag.id} name={locale === "he" ? tag.name_he : tag.name_en} recipes={tag.recipes} />
-                    </div>
-                  </div>
-                </li>
+            <h2 className={sectionTitle}>{t.tagCategories[cat]}</h2>
+            <ul className={list}>
+              {inCat.map((tag) => (
+                <TagRow key={tag.id} tag={tag} />
               ))}
             </ul>
           </div>
@@ -288,8 +251,8 @@ async function Storage({ t }: { t: Dictionary }) {
   return (
     <section className="flex flex-col gap-4">
       <div className={box}>
-        <p className="font-serif text-[22px]">{fmt(t.admin.storageTotal, { files: s.files, size: formatBytes(s.bytes) })}</p>
-        <p className="mt-1 text-sm">
+        <p className="font-serif text-[28px] leading-tight">{fmt(t.admin.storageTotal, { files: s.files, size: formatBytes(s.bytes) })}</p>
+        <p className="mt-2 text-sm text-ink-soft">
           {s.unused_files === 0
             ? t.admin.storageUnusedNone
             : fmt(t.admin.storageUnused, { files: s.unused_files, size: formatBytes(s.unused_bytes) })}
@@ -297,9 +260,9 @@ async function Storage({ t }: { t: Dictionary }) {
         <p className="mt-1 text-[13px] text-ink-faint">{t.admin.storageLimit}</p>
       </div>
       {s.by_kind.length > 0 && (
-        <ul className="flex flex-col divide-y divide-line rounded-photo border border-line">
+        <ul className={list}>
           {s.by_kind.map((k) => (
-            <li key={k.kind} className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3 text-sm">
+            <li key={k.kind} className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3.5 text-sm sm:px-6">
               <span className="font-medium">{kindName(k.kind)}</span>
               <span className="text-ink-soft">
                 {fmt(t.admin.storageTotal, { files: k.files, size: formatBytes(k.bytes) })}

@@ -5,24 +5,37 @@ import { useState, useTransition } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { Alert, Button } from "./ui";
 
+// A quiet action word inside a row (same look as "Clear" in cooking mode)
+export const TEXT_ACTION =
+  "rounded-field text-sm text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-ink outline-none focus-visible:ring-2 focus-visible:ring-brand/40";
+
 export function ConfirmButton({
   label,
   question,
   note,
   onConfirm,
   variant = "danger",
+  trigger = "button",
 }: {
   label: string;
   question: string;
   note?: string;
   onConfirm: () => Promise<string | null>; // returns an error message, or null
   variant?: "danger" | "secondary";
+  trigger?: "button" | "text"; // "text": a quiet underlined word (rows in a list)
 }) {
   const { t } = useI18n();
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
+  if (!asking && trigger === "text") {
+    return (
+      <button type="button" onClick={() => setAsking(true)} className={TEXT_ACTION}>
+        {label}
+      </button>
+    );
+  }
   if (!asking) {
     return (
       <Button variant={variant} size="sm" block={false} onClick={() => setAsking(true)}>

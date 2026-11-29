@@ -1,37 +1,17 @@
 "use client";
-// Small in-place forms of the admin page. Every action is checked again in
-// the database; here only the form, its errors, and "saved".
+// Rows of the admin page that can be edited in place. Every action is
+// checked again in the database; here only the form, its errors, "saved".
+// Editing opens under the row, full width (nothing squeezed to the side).
 import { useId, useState, useTransition, type FormEvent, type ReactNode } from "react";
-import { ConfirmButton } from "@/components/confirm-button";
-import { Alert, Button, Field, Select } from "@/components/ui";
+import { ConfirmButton, TEXT_ACTION } from "@/components/confirm-button";
+import { Alert, Badge, Button, Field, Select } from "@/components/ui";
 import { deleteTag, saveTag, setScanAllowance, type AdminResult, type TagInput } from "@/lib/actions/admin";
 import { readAllowance } from "@/lib/admin/format";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n/config";
-import type { AdminTag } from "@/lib/data/admin";
+import type { AdminTag, AdminUser } from "@/lib/data/admin";
 
-// "Edit" button that opens a small form in place; closes after saving
-function Expander({
-  label,
-  variant = "secondary",
-  children,
-}: {
-  label: string;
-  variant?: "secondary" | "primary";
-  children: (close: () => void) => ReactNode;
-}) {
-  const [open, setOpen] = useState(false);
-  if (!open) {
-    return (
-      <Button variant={variant} size="sm" block={false} onClick={() => setOpen(true)}>
-        {label}
-      </Button>
-    );
-  }
-  return <div className="w-full">{children(() => setOpen(false))}</div>;
-}
-
-// Shared submit logic: pending state, error message, close on success
+// Shared submit logic: pending state, error message, done on success
 function useSubmit(onDone: () => void) {
   const { t } = useI18n();
   const [error, setError] = useState<string | null>(null);
@@ -64,86 +44,142 @@ function FormButtons({ pending, onCancel }: { pending: boolean; onCancel: () => 
   );
 }
 
-// ---------------------------------------------------------------------
-// Scanning for one user
-// ---------------------------------------------------------------------
-export function ScanAllowanceEditor({ userId, limit, credits, note }: { userId: string; limit: string; credits: string; note: string }) {
-  const { t } = useI18n();
-  const [saved, setSaved] = useState(false);
+const formBox = "mt-4 flex flex-col gap-4 border-t border-line pt-4";
+
+// The first letter in a thin circle (like a recipe without a photo)
+function Initial({ text }: { text: string }) {
   return (
-    <div className="flex flex-col items-start gap-1 lg:items-end">
-      <Expander label={t.admin.editScan}>
-        {(close) => (
-          <AllowanceForm
-            userId={userId}
-            initial={{ limit, credits, note }}
-            onCancel={close}
-            onSaved={() => {
-              setSaved(true);
-              close();
-            }}
-          />
-        )}
-      </Expander>
-      <p role="status" className="min-h-5 text-[13px] text-brand-dark">
-        {saved ? t.admin.saved : ""}
-      </p>
-    </div>
+    <span
+      aria-hidden="true"
+      className="flex size-11 shrink-0 items-center justify-center rounded-full border border-ink/20 font-serif text-[20px] uppercase text-ink-soft"
+    >
+      {text.trim().charAt(0)}
+    </span>
   );
 }
 
-function AllowanceForm({
-  userId,
-  initial,
-  onCancel,
-  onSaved,
-}: {
-  userId: string;
-  initial: { limit: string; credits: string; note: string };
-  onCancel: () => void;
-  onSaved: () => void;
-}) {
+// ---------------------------------------------------------------------
+// One user
+// ---------------------------------------------------------------------
+export function UserRow({ user: u }: { user: AdminUser }) {
+  const { locale, t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const date = new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-GB", {
+    day: "numeric",
+    month: "numeric",
+    year: "2-digit",
+    timeZone: "Asia/Jerusalem",
+  });
+  const name = u.display_name || u.email;
+
+  return (
+    <li className="px-5 py-5 sm:px-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 gap-4">
+          <Initial text={name} />
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <bdi className="font-serif text-[20px] leading-tight">{name}</bdi>
+              {u.is_admin && <Badge>{t.nav.admin}</Badge>}
+            </div>
+            {u.display_name && (
+              <bdi dir="ltr" className="text-start text-sm text-ink-soft">
+                {u.email}
+              </bdi>
+            )}
+            <p className="text-[13px] text-ink-faint">
+              {u.provider === "google" ? t.admin.viaGoogle : t.admin.viaEmail} ·{" "}
+              {fmt(t.admin.joined, { date: date.format(new Date(u.created_at)) })} ·{" "}
+              {u.last_sign_in_at ? fmt(t.admin.lastSeen, { date: date.format(new Date(u.last_sign_in_at)) }) : t.admin.never}
+            </p>
+            <p className="text-[13px] text-ink-faint">
+              {fmt(t.admin.counts, { recipes: u.recipes, trashed: u.trashed, books: u.books })}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-col gap-1 ps-15 sm:items-end sm:ps-0 sm:text-end">
+          <p className="text-sm">
+            {u.scan_allowed ? fmt(t.admin.scanOn, { limit: u.daily_limit }) : <span className="text-ink-faint">{t.admin.scanOff}</span>}
+            {u.scan_allowed && u.scan_credits > 0 && <span className="text-ink-faint"> {fmt(t.admin.credits, { n: u.scan_credits })}</span>}
+          </p>
+          {u.scan_allowed && (
+            <p className="text-[13px] text-ink-faint">{fmt(t.admin.scanUse, { today: u.scans_today, month: u.scans_30d })}</p>
+          )}
+          {u.scan_note && <p className="text-[13px] text-ink-faint">{u.scan_note}</p>}
+          <div className="mt-1 flex items-center gap-3 sm:justify-end">
+            <p role="status" className="text-[13px] text-brand-dark">
+              {saved ? t.admin.saved : ""}
+            </p>
+            {!open && (
+              <button
+                type="button"
+                className={TEXT_ACTION}
+                onClick={() => {
+                  setSaved(false);
+                  setOpen(true);
+                }}
+              >
+                {t.admin.editScan}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+      {open && (
+        <AllowanceForm
+          user={u}
+          onCancel={() => setOpen(false)}
+          onSaved={() => {
+            setOpen(false);
+            setSaved(true);
+          }}
+        />
+      )}
+    </li>
+  );
+}
+
+function AllowanceForm({ user, onCancel, onSaved }: { user: AdminUser; onCancel: () => void; onSaved: () => void }) {
   const { t } = useI18n();
   const id = useId();
-  const [values, setValues] = useState(initial);
+  const [limit, setLimit] = useState(user.scan_allowed ? String(user.daily_limit) : "");
+  const [note, setNote] = useState(user.scan_note ?? "");
   const { error, setError, pending, run } = useSubmit(onSaved);
+  // Bought scans (a future paid feature) are kept as they are
+  const credits = String(user.scan_credits);
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!readAllowance(values.limit, values.credits)) {
+    if (!readAllowance(limit, credits)) {
       setError(t.admin.errors.invalid);
       return;
     }
-    run(() => setScanAllowance(userId, values.limit, values.credits, values.note));
+    run(() => setScanAllowance(user.user_id, limit, credits, note));
   };
-  const off = values.limit.trim() === "";
+  const off = limit.trim() === "";
   return (
-    <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-3 rounded-photo border border-line bg-paper p-4 lg:w-80">
-      <Field
-        id={`${id}-limit`}
-        label={t.admin.limitLabel}
-        hint={t.admin.limitHint}
-        inputMode="numeric"
-        dir="ltr"
-        value={values.limit}
-        onChange={(e) => setValues({ ...values, limit: e.target.value })}
-      />
-      <Field
-        id={`${id}-credits`}
-        label={t.admin.creditsLabel}
-        inputMode="numeric"
-        dir="ltr"
-        disabled={off}
-        value={off ? "" : values.credits}
-        onChange={(e) => setValues({ ...values, credits: e.target.value })}
-      />
-      <Field
-        id={`${id}-note`}
-        label={t.admin.noteLabel}
-        maxLength={200}
-        disabled={off}
-        value={off ? "" : values.note}
-        onChange={(e) => setValues({ ...values, note: e.target.value })}
-      />
+    <form onSubmit={onSubmit} noValidate className={formBox}>
+      <div className="grid gap-4 sm:grid-cols-[12rem_1fr]">
+        <Field
+          id={`${id}-limit`}
+          label={t.admin.limitLabel}
+          hint={t.admin.limitHint}
+          inputMode="numeric"
+          dir="ltr"
+          autoFocus
+          value={limit}
+          onChange={(e) => setLimit(e.target.value)}
+        />
+        <Field
+          id={`${id}-note`}
+          label={t.admin.noteLabel}
+          hint={t.admin.noteHint}
+          maxLength={200}
+          disabled={off}
+          value={off ? "" : note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+      </div>
       {error && <Alert>{error}</Alert>}
       <FormButtons pending={pending} onCancel={onCancel} />
     </form>
@@ -158,11 +194,13 @@ function TagForm({
   initial,
   onCancel,
   onSaved,
+  framed = false,
 }: {
   tagId: string | null;
   initial: TagInput;
   onCancel: () => void;
   onSaved: () => void;
+  framed?: boolean;
 }) {
   const { t } = useI18n();
   const id = useId();
@@ -177,13 +215,18 @@ function TagForm({
     run(() => saveTag(tagId, values));
   };
   return (
-    <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-3 rounded-photo border border-line bg-paper p-4">
-      <div className="grid gap-3 sm:grid-cols-3">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className={framed ? "flex flex-col gap-4 rounded-photo border border-line bg-surface/60 p-5" : formBox}
+    >
+      <div className="grid gap-4 sm:grid-cols-3">
         <Field
           id={`${id}-he`}
           label={t.admin.nameHe}
           dir="rtl"
           maxLength={40}
+          autoFocus
           value={values.name_he}
           onChange={(e) => setValues({ ...values, name_he: e.target.value })}
         />
@@ -208,62 +251,83 @@ function TagForm({
           ))}
         </Select>
       </div>
+      <p className="text-[13px] text-ink-faint">{t.admin.categoryHint}</p>
       {error && <Alert>{error}</Alert>}
       <FormButtons pending={pending} onCancel={onCancel} />
     </form>
   );
 }
 
-export function NewTagForm() {
+export function NewTag({ children }: { children?: ReactNode }) {
   const { t } = useI18n();
+  const [open, setOpen] = useState(false);
   // A new key after each save: the next form starts empty
   const [round, setRound] = useState(0);
+  if (!open) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        {children}
+        <Button size="sm" block={false} onClick={() => setOpen(true)}>
+          {t.admin.newTag}
+        </Button>
+      </div>
+    );
+  }
   return (
-    <div key={round}>
-      <Expander label={t.admin.newTag} variant="primary">
-        {(close) => (
-          <TagForm
-            tagId={null}
-            initial={{ name_he: "", name_en: "", category: "dish" }}
-            onCancel={close}
-            onSaved={() => setRound((r) => r + 1)}
-          />
-        )}
-      </Expander>
-    </div>
-  );
-}
-
-export function TagEditor({ tag }: { tag: AdminTag }) {
-  const { t } = useI18n();
-  const [round, setRound] = useState(0);
-  return (
-    <div key={round} className="contents">
-      <Expander label={t.admin.edit}>
-        {(close) => (
-          <TagForm
-            tagId={tag.id}
-            initial={{ name_he: tag.name_he, name_en: tag.name_en, category: tag.category }}
-            onCancel={close}
-            onSaved={() => setRound((r) => r + 1)}
-          />
-        )}
-      </Expander>
-    </div>
-  );
-}
-
-export function DeleteTagButton({ id, name, recipes }: { id: string; name: string; recipes: number }) {
-  const { t } = useI18n();
-  return (
-    <ConfirmButton
-      label={t.admin.deleteTag}
-      question={fmt(t.admin.deleteQuestion, { name })}
-      note={recipes > 0 ? fmt(t.admin.deleteNote, { n: recipes }) : t.admin.deleteNoteUnused}
-      onConfirm={async () => {
-        const result = await deleteTag(id);
-        return result.ok ? null : t.admin.errors[result.error];
+    <TagForm
+      key={round}
+      framed
+      tagId={null}
+      initial={{ name_he: "", name_en: "", category: "dish" }}
+      onCancel={() => setOpen(false)}
+      onSaved={() => {
+        setRound((r) => r + 1);
+        setOpen(false);
       }}
     />
+  );
+}
+
+export function TagRow({ tag }: { tag: AdminTag }) {
+  const { locale, t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const main = locale === "he" ? tag.name_he : tag.name_en;
+  const other = locale === "he" ? tag.name_en : tag.name_he;
+  return (
+    <li className="px-5 py-4 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <div className="flex min-w-0 flex-col">
+          <span className="text-[16px]">{main}</span>
+          <span className="text-[13px] text-ink-faint">
+            <bdi>{other}</bdi> · {tag.recipes === 0 ? t.admin.inNoRecipes : fmt(t.admin.inRecipes, { n: tag.recipes })}
+          </span>
+        </div>
+        {!open && (
+          <div className="flex items-start gap-4">
+            <button type="button" className={TEXT_ACTION} onClick={() => setOpen(true)}>
+              {t.admin.edit}
+            </button>
+            <ConfirmButton
+              trigger="text"
+              label={t.admin.deleteTag}
+              question={fmt(t.admin.deleteQuestion, { name: main })}
+              note={tag.recipes > 0 ? fmt(t.admin.deleteNote, { n: tag.recipes }) : t.admin.deleteNoteUnused}
+              onConfirm={async () => {
+                const result = await deleteTag(tag.id);
+                return result.ok ? null : t.admin.errors[result.error];
+              }}
+            />
+          </div>
+        )}
+      </div>
+      {open && (
+        <TagForm
+          tagId={tag.id}
+          initial={{ name_he: tag.name_he, name_en: tag.name_en, category: tag.category }}
+          onCancel={() => setOpen(false)}
+          onSaved={() => setOpen(false)}
+        />
+      )}
+    </li>
   );
 }
