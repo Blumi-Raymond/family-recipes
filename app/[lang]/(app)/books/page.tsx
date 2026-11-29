@@ -75,20 +75,15 @@ async function BookList() {
               </span>
             </div>
           </Link>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 px-0.5">
-            <Link
-              href={`${localePath(locale, "/scan")}?book=${book.id}`}
-              className="text-sm text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
-            >
+          {/* The same outline buttons as everywhere else (Blumi, 29.11: underlined links looked out of place) */}
+          <div className="flex flex-wrap gap-2">
+            <LinkButton href={`${localePath(locale, "/scan")}?book=${book.id}`} variant="secondary">
               {t.books.scan}
-            </Link>
+            </LinkButton>
             {canEdit({ groupId: book.group_id, authorId: book.created_by }, userId, kitchens) && (
-              <Link
-                href={localePath(locale, `/books/${book.id}/edit`)}
-                className="text-sm text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
-              >
+              <LinkButton href={localePath(locale, `/books/${book.id}/edit`)} variant="secondary">
                 {t.common.edit}
-              </Link>
+              </LinkButton>
             )}
           </div>
         </li>

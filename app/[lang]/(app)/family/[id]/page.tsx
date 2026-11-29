@@ -12,7 +12,7 @@ import { fmt, localePath, plural, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries/he";
 import { getI18n } from "@/lib/i18n/server";
 import { FamilyMenu, InvitePanel, MemberMenu } from "../family-forms";
-import { FamilyInitial, familySummary } from "../family-parts";
+import { familySummary } from "../family-parts";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/family/[id]">): Promise<Metadata> {
   const [{ t }, { id }] = await Promise.all([getI18n(), params]);
@@ -48,14 +48,7 @@ function FamilyView({ family, locale, t }: { family: FamilyDetails; locale: Loca
   return (
     <>
       <PageHeader
-        title={
-          <span className="flex items-center gap-4">
-            <FamilyInitial name={kitchen.name} size="lg" />
-            <span dir="auto" className="min-w-0">
-              {name}
-            </span>
-          </span>
-        }
+        title={<span dir="auto">{name}</span>}
         subtitle={familySummary(family, t)}
         actions={
           <FamilyMenu
@@ -90,12 +83,12 @@ function FamilyView({ family, locale, t }: { family: FamilyDetails; locale: Loca
           <h2 id="family-members" className="font-serif text-[26px] font-normal leading-tight">
             {t.family.members}
           </h2>
-          <ul className="flex flex-col divide-y divide-line rounded-photo border border-line bg-surface/40">
+          <ul className="flex flex-col gap-3">
             {members.map((m) => (
-              <li key={m.user_id} className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
+              <li key={m.user_id} className="flex items-center justify-between gap-4 rounded-photo border border-line bg-surface/60 px-5 py-4 sm:px-6">
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span dir="auto" className="truncate text-[16px] font-medium">
+                    <span dir="auto" className="truncate font-serif text-[19px] leading-snug">
                       {m.display_name}
                     </span>
                     {m.is_me && <span className={meta}>({t.family.you})</span>}
@@ -122,7 +115,7 @@ function FamilyView({ family, locale, t }: { family: FamilyDetails; locale: Loca
 export default async function FamilyPage(props: PageProps<"/[lang]/family/[id]">) {
   const { locale, t } = await getI18n();
   return (
-    <div className="mx-auto w-full max-w-3xl">
+    <>
       <BackLink href={localePath(locale, "/family")}>{t.family.allFamilies}</BackLink>
       <Suspense
         fallback={
@@ -138,6 +131,6 @@ export default async function FamilyPage(props: PageProps<"/[lang]/family/[id]">
           <Family {...props} />
         </Reveal>
       </Suspense>
-    </div>
+    </>
   );
 }

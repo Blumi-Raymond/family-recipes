@@ -96,8 +96,13 @@ All in `components/ui.tsx` unless noted. Build screens from these.
   highlight — no browser blue), and opens above the field when there's no room below. `appearance: base-select` in
   `globals.css`: Chrome / Edge; other browsers show their own list.
 - Page titles (`<PageHeader>`): the buttons sit on the title's line, at its end — also when there's a subtitle.
-- Families: `/family` is a list of rows (initial in a circle, serif name, "4 חברות · 23 מתכונים · את מנהלת", a few
-  names, an arrow); a row opens `/family/<id>` with everything: "⋯" in the title row, invite panel, members.
+- Lists of rows (trash, families, a family's members, recipes waiting for review) all look the same (29.11, Blumi): full
+  page width, separate rounded rows (`rounded-photo border border-line bg-surface/60 px-5 py-4 sm:px-6`, gap 12px), a
+  serif name (19px) and a small gray line under it. `/family` rows also show "4 חברות · 23 מתכונים · את מנהלת", a few
+  names and an arrow; a row opens `/family/<id>` (plain title like every page, "⋯" in the title row, invite panel, members).
+- Book cards: under the card, "סריקה" / "עריכה" are outline buttons (`<LinkButton variant="secondary">`), not underlined links.
+- Choosing a book (`<BookSelect>`, `components/book-select.tsx`) lists every book, grouped by kitchen when there are
+  several; choosing a book of another kitchen moves the form there (until photos are uploaded).
 - Loading = soft `bg-brand-tint` shapes with `animate-pulse` (`components/skeletons.tsx`), in the **same shape** as
   the content (cards 4:5 / 3:4, recipe page two columns), wrapped in `<Reveal out>`.
 - Icons: thin outline (stroke 1.3–1.8), ink color, inline SVG. The logo = the pot in a thin circle (also the tab

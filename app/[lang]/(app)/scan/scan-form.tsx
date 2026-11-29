@@ -4,9 +4,10 @@
 // rows and moves on to the review screen.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition, type FormEvent } from "react";
+import { BookSelect } from "@/components/book-select";
 import { KitchenSelect } from "@/components/kitchen-select";
 import { PagePicker, type PickedPage } from "@/components/page-picker";
-import { Alert, Button, Select } from "@/components/ui";
+import { Alert, Button } from "@/components/ui";
 import { createScanPages } from "@/lib/actions/scan";
 import { useLeaveAfterSave } from "@/lib/forms/use-leave-after-save";
 import { useI18n } from "@/lib/i18n/client";
@@ -28,7 +29,6 @@ export function ScanForm({ groupId: defaultGroupId, kitchens, books: allBooks, i
   // The kitchen the pages (and later the recipes) go to: the book's, if
   // opened from a book
   const [groupId, setGroupId] = useState(initialBook?.group_id ?? defaultGroupId);
-  const books = allBooks.filter((b) => b.group_id === groupId);
   const [bookId, setBookId] = useState(initialBook?.id ?? "");
   const [pages, setPages] = useState<PickedPage[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -99,19 +99,27 @@ export function ScanForm({ groupId: defaultGroupId, kitchens, books: allBooks, i
               value={groupId}
               onChange={(id) => {
                 setGroupId(id);
-                setBookId("");
+                // The chosen book stays only if it's in that kitchen
+                if (!allBooks.some((b) => b.id === bookId && b.group_id === id)) setBookId("");
               }}
               locked={pages.length > 0 || uploading}
               lockedHint={t.family.kitchenLockedPages}
             />
-            <Select id="scan-book" label={t.scan.book} value={bookId} onChange={(e) => setBookId(e.target.value)}>
-              <option value="">{t.scan.noBook}</option>
-              {books.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.title}
-                </option>
-              ))}
-            </Select>
+            <BookSelect
+              id="scan-book"
+              label={t.scan.book}
+              noBook={t.scan.noBook}
+              books={allBooks}
+              kitchens={kitchens}
+              groupId={groupId}
+              value={bookId}
+              onChange={(id, kitchen) => {
+                setBookId(id);
+                setGroupId(kitchen);
+              }}
+              canSwitch={pages.length === 0 && !uploading}
+              lockedHint={t.family.kitchenLockedPages}
+            />
           </div>
         </Step>
 

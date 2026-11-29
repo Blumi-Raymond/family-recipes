@@ -33,11 +33,11 @@ import {
   FormSection,
   Input,
   LinkButton,
-  Select,
   TextArea,
 } from "@/components/ui";
 import { saveRecipe } from "@/lib/actions/recipes";
 import { findDuplicateRecipe, type Duplicate } from "@/lib/actions/scan";
+import { BookSelect } from "@/components/book-select";
 import { KitchenSelect } from "@/components/kitchen-select";
 import type { Kitchen } from "@/lib/family/kitchens";
 import type { RecipeDetails } from "@/lib/data/recipes";
@@ -333,19 +333,22 @@ export function RecipeForm({ recipe, groupId: initialGroupId, kitchens = [], boo
           {/* The second field depends on the book, but always takes the same place and
               height (hint as a placeholder), so nothing below moves when she picks a book */}
           <div className="grid gap-[18px] @xl:grid-cols-2">
-            <Select
+            <BookSelect
               id="book"
               label={t.recipeForm.book}
+              noBook={t.recipeForm.noBook}
+              books={allBooks}
+              kitchens={kitchens}
+              groupId={groupId}
               value={form.bookId}
-              onChange={(e) => update({ bookId: e.target.value })}
-            >
-              <option value="">{t.recipeForm.noBook}</option>
-              {books.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.title}
-                </option>
-              ))}
-            </Select>
+              onChange={(bookId, kitchen) => {
+                if (kitchen !== groupId) setGroupId(kitchen);
+                update({ bookId });
+              }}
+              // A new recipe typed by hand may still move to the book's kitchen
+              canSwitch={!recipe && !scan && kitchens.length > 1 && form.photos.length === 0 && !uploading}
+              lockedHint={!recipe && !scan ? t.family.kitchenLockedPhotos : undefined}
+            />
             {form.bookId ? (
               <Field
                 id="page"

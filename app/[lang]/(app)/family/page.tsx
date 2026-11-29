@@ -12,7 +12,7 @@ import { fmt, localePath, plural, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries/he";
 import { getI18n } from "@/lib/i18n/server";
 import { CreateFamily, NewFamilyButton } from "./family-forms";
-import { FamilyInitial, familySummary } from "./family-parts";
+import { familySummary } from "./family-parts";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -51,16 +51,15 @@ function FamilyRow({ family, locale, t }: { family: FamilyDetails; locale: Local
     <Link
       href={localePath(locale, `/family/${family.kitchen.id}`)}
       className={
-        "group flex items-center gap-4 rounded-photo border border-line bg-surface/60 px-5 py-5 transition-colors sm:gap-5 sm:px-6 " +
+        "group flex items-center justify-between gap-4 rounded-photo border border-line bg-surface/60 px-5 py-4 transition-colors sm:px-6 " +
         "hover:border-ink/25 hover:bg-surface outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2"
       }
     >
-      <FamilyInitial name={family.kitchen.name} />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span dir="auto" className="truncate font-serif text-[24px] leading-tight">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span dir="auto" className="truncate font-serif text-[19px] leading-snug">
           {name}
         </span>
-        <span className="text-[14px] text-ink-soft">{familySummary(family, t)}</span>
+        <span className="text-[13px] text-ink-faint">{familySummary(family, t)}</span>
         <span dir="auto" className="truncate text-[13px] text-ink-faint">
           {memberNames(family, t)}
           {open > 0 && <> · {plural(open, t.family.openLinksOne, t.family.openLinksOther)}</>}
@@ -88,14 +87,14 @@ function FamilyRow({ family, locale, t }: { family: FamilyDetails; locale: Local
 export default async function FamilyPage() {
   const { t } = await getI18n();
   return (
-    <div className="mx-auto w-full max-w-3xl">
+    <>
       <PageHeader title={t.family.title} subtitle={t.family.subtitle} actions={<NewFamilyButton />} />
       <Suspense
         fallback={
           <Reveal out>
             <div className="flex flex-col gap-3" aria-hidden="true">
               {[0, 1].map((i) => (
-                <div key={i} className="h-[106px] animate-pulse rounded-photo bg-brand-tint" />
+                <div key={i} className="h-[92px] animate-pulse rounded-photo bg-brand-tint" />
               ))}
             </div>
           </Reveal>
@@ -105,6 +104,6 @@ export default async function FamilyPage() {
           <Families />
         </Reveal>
       </Suspense>
-    </div>
+    </>
   );
 }

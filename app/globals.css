@@ -139,6 +139,18 @@ input[type="radio"] {
   select.field-select option::checkmark {
     color: var(--color-ink);
   }
+  /* A kitchen's name above its books: a small gray label, like the site's labels */
+  select.field-select optgroup {
+    padding-block: 4px;
+    padding-inline: 16px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--color-gold);
+  }
+  select.field-select optgroup option {
+    margin-inline: -16px;
+    letter-spacing: normal;
+  }
   select.field-select option:disabled {
     color: var(--color-ink-faint);
   }
