@@ -7,6 +7,10 @@
 // Focus starts on the element marked data-autofocus (else the first field/button).
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
+// The buttons row of a window: at the end side, the main button at the very edge
+// (write the main button first). Forms inside a window use it for their own row.
+export const DIALOG_ACTIONS = "flex flex-row-reverse flex-wrap justify-start gap-2 pt-1";
+
 export function Dialog({
   open,
   onClose,
@@ -94,7 +98,7 @@ export function Dialog({
           {/* The buttons at the end side (left in Hebrew, right in English), the
               main one on the outer edge — the usual order in windows. Written
               main-first, so Tab reaches it first too. */}
-          {actions && <div className="flex flex-row-reverse flex-wrap justify-start gap-2 pt-1">{actions}</div>}
+          {actions && <div className={DIALOG_ACTIONS}>{actions}</div>}
         </div>
       )}
     </dialog>

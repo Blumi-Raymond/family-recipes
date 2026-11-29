@@ -6,7 +6,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, useTransition, type FormEvent } from "react";
 import { ConfirmButton, ConfirmDialog, TEXT_ACTION } from "@/components/confirm-button";
-import { Dialog } from "@/components/dialog";
+import { DIALOG_ACTIONS, Dialog } from "@/components/dialog";
 import { MoreMenu } from "@/components/menu";
 import { Alert, Button, Field } from "@/components/ui";
 import {
@@ -91,7 +91,8 @@ function NameForm({
         data-autofocus
         error={error ?? undefined}
       />
-      <div className="flex flex-wrap gap-2">
+      {/* With "cancel" it sits in a window -> the window's buttons row */}
+      <div className={onCancel ? DIALOG_ACTIONS : "flex flex-wrap gap-2"}>
         <Button type="submit" size="sm" block={false} disabled={pending}>
           {pending ? t.common.saving : submitLabel}
         </Button>

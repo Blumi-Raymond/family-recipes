@@ -4,7 +4,7 @@
 // (components/dialog.tsx), like every other action on the site.
 import { useId, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { ConfirmButton, TEXT_ACTION } from "@/components/confirm-button";
-import { Dialog } from "@/components/dialog";
+import { DIALOG_ACTIONS, Dialog } from "@/components/dialog";
 import { Alert, Badge, Button, Field, Initial, Select } from "@/components/ui";
 import { deleteTag, saveTag, setScanAllowance, type AdminResult, type TagInput } from "@/lib/actions/admin";
 import { readAllowance } from "@/lib/admin/format";
@@ -34,7 +34,7 @@ function useSubmit(onDone: () => void) {
 function FormButtons({ pending, onCancel }: { pending: boolean; onCancel: () => void }) {
   const { t } = useI18n();
   return (
-    <div className="flex flex-wrap gap-2 pt-1">
+    <div className={DIALOG_ACTIONS}>
       <Button type="submit" size="sm" block={false} disabled={pending}>
         {pending ? t.common.saving : t.common.save}
       </Button>
