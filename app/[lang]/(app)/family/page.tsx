@@ -25,7 +25,7 @@ async function Families() {
     return <EmptyState title={t.family.emptyTitle} text={t.family.emptyText} action={<CreateFamily />} />;
   }
   return (
-    <ul className="flex flex-col gap-3" aria-label={t.family.title}>
+    <ul className="grid gap-3 lg:grid-cols-2" aria-label={t.family.title}>
       {families.map((f) => (
         <li key={f.kitchen.id}>
           <FamilyRow family={f} locale={locale} t={t} />
@@ -88,12 +88,12 @@ function FamilyRow({ family, locale, t }: { family: FamilyDetails; locale: Local
 export default async function FamilyPage() {
   const { t } = await getI18n();
   return (
-    <div className="mx-auto w-full max-w-3xl">
+    <>
       <PageHeader title={t.family.title} subtitle={t.family.subtitle} actions={<NewFamilyButton />} />
       <Suspense
         fallback={
           <Reveal out>
-            <div className="flex flex-col gap-3" aria-hidden="true">
+            <div className="grid gap-3 lg:grid-cols-2" aria-hidden="true">
               {[0, 1].map((i) => (
                 <div key={i} className="h-[106px] animate-pulse rounded-photo bg-brand-tint" />
               ))}
@@ -105,6 +105,6 @@ export default async function FamilyPage() {
           <Families />
         </Reveal>
       </Suspense>
-    </div>
+    </>
   );
 }

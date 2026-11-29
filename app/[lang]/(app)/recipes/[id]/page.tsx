@@ -9,7 +9,7 @@ import { Suspense } from "react";
 import { RecipeGallery, type GalleryItem } from "@/components/recipe-gallery";
 import { CookingProvider, CookingStatus, IngredientChecklist, StepsChecklist } from "@/components/cooking";
 import { NoPhotoCard } from "@/components/no-photo-card";
-import { LinkButton } from "@/components/ui";
+import { BackLink, LinkButton } from "@/components/ui";
 import { getTags } from "@/lib/data/common";
 import { getRecipe, type RecipeDetails } from "@/lib/data/recipes";
 import { dirOf, fmt, localePath, plural } from "@/lib/i18n/config";
@@ -373,12 +373,16 @@ function RecipeSkeleton() {
   );
 }
 
-export default function RecipePage(props: PageProps<"/[lang]/recipes/[id]">) {
+export default async function RecipePage(props: PageProps<"/[lang]/recipes/[id]">) {
+  const { locale, t } = await getI18n();
   return (
-    <Suspense fallback={<Reveal out><RecipeSkeleton /></Reveal>}>
-      <Reveal>
-        <RecipeView {...props} />
-      </Reveal>
-    </Suspense>
+    <>
+      <BackLink href={localePath(locale)}>{t.recipe.allRecipes}</BackLink>
+      <Suspense fallback={<Reveal out><RecipeSkeleton /></Reveal>}>
+        <Reveal>
+          <RecipeView {...props} />
+        </Reveal>
+      </Suspense>
+    </>
   );
 }

@@ -198,6 +198,7 @@ const en: Dictionary = {
   },
 
   recipe: {
+    allRecipes: "All recipes",
     fromBook: "From {book}",
     page: "p. {n}",
     servingsOne: "1 serving",

@@ -213,6 +213,7 @@ const he = {
   // Recipe page
   // ---------------------------------------------------------------
   recipe: {
+    allRecipes: "כל המתכונים",
     fromBook: "מתוך {book}",
     page: "עמ׳ {n}",
     servingsOne: "מנה אחת",

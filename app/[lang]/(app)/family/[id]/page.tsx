@@ -2,10 +2,9 @@
 // delete), invite links (managers) and the members. Not her family -> "not found".
 // Every action is checked again in the database.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Badge, PageHeader } from "@/components/ui";
+import { BackLink, Badge, PageHeader } from "@/components/ui";
 import { Reveal } from "@/components/reveal";
 import { getFamily, type FamilyDetails } from "@/lib/data/kitchens";
 import { familyLabel } from "@/lib/family/kitchens";
@@ -124,15 +123,7 @@ export default async function FamilyPage(props: PageProps<"/[lang]/family/[id]">
   const { locale, t } = await getI18n();
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <Link
-        href={localePath(locale, "/family")}
-        className="mb-6 inline-flex items-center gap-1.5 rounded-field text-sm text-ink-soft transition-colors hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="rtl:-scale-x-100">
-          <path d="M15 6l-6 6 6 6" />
-        </svg>
-        {t.family.allFamilies}
-      </Link>
+      <BackLink href={localePath(locale, "/family")}>{t.family.allFamilies}</BackLink>
       <Suspense
         fallback={
           <Reveal out>

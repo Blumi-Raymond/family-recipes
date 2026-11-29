@@ -382,6 +382,22 @@ export function PageHeader({
   );
 }
 
+// "‹ All recipes" above a page that was opened from a list — quiet, the
+// same everywhere (recipe page, a family's page)
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="mb-6 inline-flex items-center gap-1.5 self-start rounded-field text-sm text-ink-soft transition-colors hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="rtl:-scale-x-100">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+      {children}
+    </Link>
+  );
+}
+
 // Soft box shown when a list is empty
 export function EmptyState({
   title,
