@@ -9,7 +9,19 @@ SQL Editor → run `supabase/migrations/20261202100000_login_methods_password.sq
 (Without it: a Google user who added a password and then types a wrong one is
 told "this account uses Google".)
 
-## 2. A Gmail account that sends the emails
+## 2. The sender — Brevo (what was set up, 29.11)
+Gmail app passwords got the accounts locked, so the site sends through Brevo
+(free, 300 emails a day). Brevo replaces a @gmail.com sender with its own
+address; the email still arrives with the name "מתכונים משפחתיים".
+- brevo.com → Senders: the Gmail address, Verified.
+- SMTP & API → SMTP → Generate a new SMTP key (Standard). Copy the key and the Login (…@smtp-brevo.com).
+- Supabase SMTP Settings: Host `smtp-relay.brevo.com`, Port `587`,
+  Username = the Login, Password = the key, Sender email = the verified Gmail.
+- **The key expires after a year, or after 90 days with no email sent.** If
+  "forgot password" stops sending: make a new key in Brevo and paste it into
+  Supabase → SMTP Settings → Password.
+
+## 2b. (Alternative) A Gmail account that sends the emails
 Recommended: a new Gmail just for the site (e.g. `family.recipes.site@gmail.com`),
 so users don't see a private address.
 1. In that Google account: **Security** → turn on **2-Step Verification**.
