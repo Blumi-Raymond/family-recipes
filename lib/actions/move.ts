@@ -4,6 +4,7 @@
 // (author or manager; member of the target kitchen) in both the plan and
 // the move itself.
 import { revalidatePath } from "next/cache";
+import { bookWithTitle } from "@/lib/books/same-title";
 import { createClient } from "@/lib/supabase/server";
 import { familyErrorKey, type FamilyResult } from "@/lib/family/errors";
 import { moveWithFiles, type MoveStorage } from "@/lib/family/move";
@@ -79,6 +80,17 @@ export async function moveRecipe(recipeId: string, target: string): Promise<Fami
 export async function moveCookbook(bookId: string, target: string): Promise<FamilyResult<string>> {
   if (!isUuid(bookId) || !isUuid(target)) return { ok: false, error: "generic" };
   const supabase = await createClient();
+  // A book with the same name is already there: two would be impossible to
+  // tell apart (she can rename one first)
+  const [book, there] = await Promise.all([
+    supabase.from("cookbooks").select("title").eq("id", bookId).maybeSingle(),
+    supabase.from("cookbooks").select("id, title").eq("group_id", target),
+  ]);
+  if (book.error || there.error) {
+    console.error("moveCookbook check error:", book.error?.message ?? there.error?.message);
+    return { ok: false, error: "generic" };
+  }
+  if (book.data && bookWithTitle(there.data, book.data.title, bookId)) return { ok: false, error: "bookExists" };
   let newBookId = bookId;
   const result = await moveWithFiles(
     target,

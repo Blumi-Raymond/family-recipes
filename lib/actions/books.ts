@@ -4,6 +4,8 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { cookbookSchema, type CookbookInput } from "@/lib/books/schema";
+import { bookWithTitle } from "@/lib/books/same-title";
+import { getKitchens } from "@/lib/data/kitchens";
 import { isUuid, toFieldErrors } from "@/lib/validation";
 import type { ActionResult } from "./result";
 
@@ -31,6 +33,32 @@ export async function saveCookbook(id: string | null, input: CookbookInput, grou
   };
 
   const supabase = await createClient();
+
+  // Not two books with the same name in one kitchen (the kitchen: the book's
+  // own when editing; the chosen one, or her own kitchen, when new)
+  let kitchenId = groupId ?? null;
+  if (id) {
+    const { data: current, error: readError } = await supabase.from("cookbooks").select("group_id").eq("id", id).maybeSingle();
+    if (readError) {
+      console.error("saveCookbook read error:", readError.code, readError.message);
+      return { ok: false, error: "generic" };
+    }
+    if (!current) return { ok: false, error: "notFound" };
+    kitchenId = current.group_id;
+  } else if (!kitchenId) {
+    kitchenId = (await getKitchens()).find((k) => k.isPersonal)?.id ?? null;
+  }
+  if (kitchenId) {
+    const { data: others, error: listError } = await supabase.from("cookbooks").select("id, title").eq("group_id", kitchenId);
+    if (listError) {
+      console.error("saveCookbook list error:", listError.code, listError.message);
+      return { ok: false, error: "generic" };
+    }
+    if (bookWithTitle(others, values.title, id)) {
+      return { ok: false, error: "summary", fieldErrors: { title: "bookExists" } };
+    }
+  }
+
   const { data, error } = id
     ? await supabase.from("cookbooks").update(values).eq("id", id).select("id").maybeSingle()
     : await supabase

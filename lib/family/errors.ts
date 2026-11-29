@@ -20,7 +20,8 @@ export const FAMILY_ERRORS = {
   FA022: "moveFiles",
 } as const;
 
-export type FamilyErrorKey = (typeof FAMILY_ERRORS)[keyof typeof FAMILY_ERRORS] | "generic";
+// bookExists: found by the app before moving a book (not a database code)
+export type FamilyErrorKey = (typeof FAMILY_ERRORS)[keyof typeof FAMILY_ERRORS] | "bookExists" | "generic";
 
 export function familyErrorKey(error: { code?: string } | null | undefined): FamilyErrorKey {
   const code = error?.code ?? "";
