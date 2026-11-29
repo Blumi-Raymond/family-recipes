@@ -7,7 +7,8 @@
 //
 // Start: a click on an inner link (not a new tab, not the same address).
 // Shown only if the page didn't change within 150ms (no flash on fast pages).
-// Done: the content of <main> changed (the new page, or its loading frame).
+// Done: the content of <main> changed and no loading frame is waiting in it
+// (Reveal's .fallback-delay) — so the line stays while the shapes are hidden.
 // (The address itself changes at once in Next, so it can't tell "done".)
 // Safety stop after 15 seconds.
 import { useEffect, useState } from "react";
@@ -39,7 +40,9 @@ export function NavProgress() {
       if (!main) return;
 
       stop();
-      observer = new MutationObserver(stop);
+      observer = new MutationObserver(() => {
+        if (!main.querySelector(".fallback-delay")) stop();
+      });
       observer.observe(main, { childList: true, subtree: true });
       timers.push(setTimeout(() => observer && setActive(true), SHOW_AFTER_MS));
       timers.push(setTimeout(stop, GIVE_UP_MS));

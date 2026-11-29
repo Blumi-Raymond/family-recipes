@@ -89,9 +89,11 @@ input[type="radio"] {
     180ms ease-out both fade-soft,
     260ms cubic-bezier(0.2, 0.7, 0.2, 1) both rise;
 }
-/* Loading shapes: invisible for the first 300ms, then fade in */
+/* Loading shapes: invisible for the first 700ms, then fade in. Most pages
+   arrive sooner, so they go title -> content with no grey shapes between;
+   meanwhile the top line (nav-progress) shows the page is on its way. */
 .fallback-delay {
-  animation: fade-soft 200ms ease-out 300ms both;
+  animation: fade-soft 200ms ease-out 700ms both;
 }
 @keyframes fade-soft {
   from {
