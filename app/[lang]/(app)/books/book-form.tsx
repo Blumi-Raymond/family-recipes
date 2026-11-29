@@ -1,7 +1,7 @@
 "use client";
 // Add / edit a cookbook.
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { ConfirmButton } from "@/components/confirm-button";
 import { KitchenSelect } from "@/components/kitchen-select";
 import { PhotoPicker, type PickedPhoto } from "@/components/photo-picker";
@@ -30,10 +30,12 @@ export function BookForm({
   initial,
   groupId: initialGroupId,
   kitchens = [],
+  moreActions,
 }: {
   initial: BookFormInitial | null;
   groupId: string;
   kitchens?: Kitchen[];
+  moreActions?: ReactNode; // rarely needed, beside "delete" (e.g. move to another kitchen)
 }) {
   const { locale, t } = useI18n();
   const router = useRouter();
@@ -172,7 +174,8 @@ export function BookForm({
       </div>
 
       {initial && (
-        <div className="mt-6 border-t border-line pt-6">
+        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-line pt-6">
+          {moreActions}
           <ConfirmButton
             label={t.books.delete}
             question={t.books.deleteConfirm}

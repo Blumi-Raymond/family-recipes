@@ -4,7 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, useTransition, type FormEvent } from "react";
 import { ConfirmButton, TEXT_ACTION } from "@/components/confirm-button";
-import { Alert, Button, Field } from "@/components/ui";
+import { Alert, Button, Field, LinkButton } from "@/components/ui";
 import {
   createFamily,
   createInvite,
@@ -17,7 +17,7 @@ import {
 } from "@/lib/actions/family";
 import type { FamilyErrorKey, FamilyResult } from "@/lib/family/errors";
 import { useI18n } from "@/lib/i18n/client";
-import { fmt } from "@/lib/i18n/config";
+import { fmt, localePath } from "@/lib/i18n/config";
 
 const MAX_NAME = 60;
 const noSubscribe = () => () => {};
@@ -40,23 +40,16 @@ function useFamilyAction() {
 }
 
 // ---------------------------------------------------------------------
-// Create a family (the first one: open form; another one: a quiet word first)
+// Create a family. first: in the "no family yet" box. Otherwise it opens at
+// the top of the page from "New family" (?new=1); Cancel / done closes it.
 // ---------------------------------------------------------------------
-export function CreateFamily({ first }: { first: boolean }) {
-  const { t } = useI18n();
-  const run = useFamilyAction();
-  const [open, setOpen] = useState(first);
+export function CreateFamily({ first, focus = false }: { first: boolean; focus?: boolean }) {
+  const { locale, t } = useI18n();
+  const router = useRouter();
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-
-  if (!open) {
-    return (
-      <button type="button" className={TEXT_ACTION} onClick={() => setOpen(true)}>
-        {t.family.createAnother}
-      </button>
-    );
-  }
+  const familyPage = localePath(locale, "/family");
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -66,25 +59,36 @@ export function CreateFamily({ first }: { first: boolean }) {
       return;
     }
     startTransition(async () => {
-      const message = await run(() => createFamily(name));
-      setError(message);
-      if (!message) {
-        setName("");
-        if (!first) setOpen(false);
+      let result;
+      try {
+        result = await createFamily(name);
+      } catch {
+        result = { ok: false as const, error: "generic" as const };
       }
+      if (!result.ok) {
+        setError(t.family.errors[result.error]);
+        return;
+      }
+      setError(null);
+      setName("");
+      // Shows the new family and closes the form (drops ?new=1)
+      router.replace(familyPage, { scroll: false });
+      router.refresh();
     });
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex max-w-md flex-col gap-4">
+    <form onSubmit={onSubmit} noValidate className="flex w-full max-w-md flex-col gap-4">
       <Field
         id="family-name"
         label={first ? t.family.createLabel : t.family.createAnotherLabel}
         placeholder={t.family.namePlaceholder}
+        hint={t.family.nameHint}
         value={name}
         onChange={(e) => setName(e.target.value)}
         maxLength={MAX_NAME}
         dir="auto"
+        autoFocus={!first || focus}
         error={error ?? undefined}
       />
       <div className="flex gap-2">
@@ -92,9 +96,9 @@ export function CreateFamily({ first }: { first: boolean }) {
           {pending ? t.common.saving : t.family.create}
         </Button>
         {!first && (
-          <Button variant="secondary" size="sm" block={false} disabled={pending} onClick={() => setOpen(false)}>
+          <LinkButton href={familyPage} variant="secondary" scroll={false}>
             {t.common.cancel}
-          </Button>
+          </LinkButton>
         )}
       </div>
     </form>

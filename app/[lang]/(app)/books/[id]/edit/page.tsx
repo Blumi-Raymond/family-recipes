@@ -27,10 +27,11 @@ async function EditBook({ params }: PageProps<"/[lang]/books/[id]/edit">) {
   // Only who added it or a manager of its kitchen (the database checks again)
   if (!canEdit({ groupId: book.group_id, authorId: book.created_by }, userId, kitchens)) notFound();
   return (
-    <>
-      <BookForm initial={book} groupId={book.group_id} />
-      <MoveBook bookId={book.id} targets={kitchens.filter((k) => k.id !== book.group_id)} />
-    </>
+    <BookForm
+      initial={book}
+      groupId={book.group_id}
+      moreActions={<MoveBook bookId={book.id} targets={kitchens.filter((k) => k.id !== book.group_id)} />}
+    />
   );
 }
 

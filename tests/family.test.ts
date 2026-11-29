@@ -4,7 +4,7 @@
 // on any failure).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canEdit, defaultKitchenId, hasSeveralKitchens, kitchenName, type Kitchen } from "../lib/family/kitchens";
+import { canEdit, defaultKitchenId, familyLabel, hasSeveralKitchens, kitchenName, type Kitchen } from "../lib/family/kitchens";
 import { FAMILY_ERRORS, familyErrorKey } from "../lib/family/errors";
 import { movedPath, moveWithFiles, type MoveSteps, type MoveStorage } from "../lib/family/move";
 import { filtersToQuery, hasFilters, NO_FILTERS, parseFilters } from "../lib/recipes/filters";
@@ -41,9 +41,14 @@ test("new things go to the first family, else her own kitchen", () => {
 });
 
 test("kitchen names: the personal one from the dictionary (stored name is Hebrew)", () => {
-  assert.equal(kitchenName(kitchens[0], en.family.personalKitchen), "My kitchen");
-  assert.equal(kitchenName(kitchens[0], he.family.personalKitchen), "המטבח שלי");
-  assert.equal(kitchenName(kitchens[2], en.family.personalKitchen), "Levi");
+  assert.equal(kitchenName(kitchens[0], en.family), "My kitchen");
+  assert.equal(kitchenName(kitchens[0], he.family), "המטבח שלי");
+  assert.equal(kitchenName(kitchens[2], en.family), "Levi family");
+  assert.equal(kitchenName(kitchens[1], he.family), "משפחת כהן", "already says it");
+  assert.equal(familyLabel("ריימונד", he.family.familyOf), "משפחת ריימונד");
+  assert.equal(familyLabel("  ריימונד ", he.family.familyOf), "משפחת ריימונד");
+  assert.equal(familyLabel("משפחה מורחבת", he.family.familyOf), "משפחה מורחבת");
+  assert.equal(familyLabel("The Cohen Family", en.family.familyOf), "The Cohen Family");
 });
 
 test("every database error code has a message in both languages", () => {

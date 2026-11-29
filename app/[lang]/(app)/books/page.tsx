@@ -22,7 +22,7 @@ async function BookList() {
   const { locale, t } = await getI18n();
   const [books, kitchens, userId] = await Promise.all([listCookbooks(), getKitchens(), getUserId()]);
   // Several kitchens: each book says which one it's in
-  const kitchenOf = new Map(kitchens.map((k) => [k.id, kitchenName(k, t.family.personalKitchen)]));
+  const kitchenOf = new Map(kitchens.map((k) => [k.id, kitchenName(k, t.family)]));
   const showKitchen = hasSeveralKitchens(kitchens);
 
   if (books.length === 0) {

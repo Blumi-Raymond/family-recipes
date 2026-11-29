@@ -48,7 +48,7 @@ export function MoveControl({
       <Select id="move-target" label={t.family.moveTo} value={target} onChange={(e) => setTarget(e.target.value)}>
         {targets.map((k) => (
           <option key={k.id} value={k.id}>
-            {kitchenName(k, t.family.personalKitchen)}
+            {kitchenName(k, t.family)}
           </option>
         ))}
       </Select>

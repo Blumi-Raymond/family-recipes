@@ -12,14 +12,12 @@ export function MoveBook({ bookId, targets }: { bookId: string; targets: Kitchen
   const router = useRouter();
   if (targets.length === 0) return null;
   return (
-    <div className="mt-6 border-t border-line pt-6">
-      <MoveControl
-        label={t.family.moveBook}
-        note={t.family.moveBookNote}
-        targets={targets}
-        onMove={(target) => moveCookbook(bookId, target)}
-        afterMove={() => router.push(localePath(locale, "/books"))}
-      />
-    </div>
+    <MoveControl
+      label={t.family.moveBook}
+      note={t.family.moveBookNote}
+      targets={targets}
+      onMove={(target) => moveCookbook(bookId, target)}
+      afterMove={() => router.push(localePath(locale, "/books"))}
+    />
   );
 }

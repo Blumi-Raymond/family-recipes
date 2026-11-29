@@ -14,10 +14,21 @@ export type Kitchen = {
   memberCount: number;
 };
 
+// How a family is called in text: "משפחת ריימונד" / "Raymond family".
+// A name that already says it ("משפחת כהן", "The Levi family") stays as typed.
+export function familyLabel(name: string, familyOf: string): string {
+  const clean = name.trim();
+  if (/משפח|family/i.test(clean)) return clean;
+  return familyOf.replace("{name}", clean);
+}
+
 // The name to show. The personal kitchen's stored name is always Hebrew,
 // so it comes from the dictionary instead.
-export function kitchenName(k: Pick<Kitchen, "isPersonal" | "name">, personalLabel: string): string {
-  return k.isPersonal ? personalLabel : k.name;
+export function kitchenName(
+  k: Pick<Kitchen, "isPersonal" | "name">,
+  texts: { personalKitchen: string; familyOf: string },
+): string {
+  return k.isPersonal ? texts.personalKitchen : familyLabel(k.name, texts.familyOf);
 }
 
 // Where something new goes when she hasn't chosen: the first family if she

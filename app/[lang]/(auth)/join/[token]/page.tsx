@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { AuthShell } from "@/components/auth-shell";
 import { Alert, LinkButton } from "@/components/ui";
 import { getInvitePreview } from "@/lib/data/kitchens";
+import { familyLabel } from "@/lib/family/kitchens";
 import { fmt, localePath } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -16,17 +17,19 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.join.metaTitle };
 }
 
-async function Invite({ params }: PageProps<"/[lang]/join/[token]">) {
-  const [{ token }, { locale, t }, supabase] = await Promise.all([params, getI18n(), createClient()]);
+// ?join=1: she came back here after logging in / signing up from this page
+// -> joins by itself (she already chose "log in and join")
+async function Invite({ params, searchParams }: PageProps<"/[lang]/join/[token]">) {
+  const [{ token }, query, { locale, t }, supabase] = await Promise.all([params, searchParams, getI18n(), createClient()]);
   const [preview, { data: auth }] = await Promise.all([getInvitePreview(token), supabase.auth.getClaims()]);
   const loggedIn = Boolean(auth?.claims?.sub);
-  const here = localePath(locale, `/join/${token}`);
+  const backHere = `${localePath(locale, `/join/${token}`)}?join=1`;
   const home = localePath(locale);
 
   if (preview.status === "member") {
     return (
       <div className="flex flex-col gap-5">
-        <Alert tone="success">{fmt(t.join.alreadyMember, { family: preview.family })}</Alert>
+        <Alert tone="success">{fmt(t.join.alreadyMember, { family: familyLabel(preview.family, t.family.familyOf) })}</Alert>
         <LinkButton href={home} size="md" block>
           {t.join.toRecipes}
         </LinkButton>
@@ -46,28 +49,29 @@ async function Invite({ params }: PageProps<"/[lang]/join/[token]">) {
     );
   }
 
+  const family = familyLabel(preview.family, t.family.familyOf);
   const invitation = preview.invitedBy
-    ? fmt(t.join.invitedBy, { name: preview.invitedBy, family: preview.family })
-    : fmt(t.join.invited, { family: preview.family });
+    ? fmt(t.join.invitedBy, { name: preview.invitedBy, family })
+    : fmt(t.join.invited, { family });
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <p dir="auto" className="font-serif text-[26px] font-normal leading-tight">
-          {preview.family}
+          {family}
         </p>
         <p className="text-[15px] leading-relaxed text-ink-soft">{invitation}</p>
         <p className="text-sm leading-relaxed text-ink-faint">{t.join.whatItMeans}</p>
       </div>
       {loggedIn ? (
-        <JoinButton token={token} />
+        <JoinButton token={token} auto={query.join === "1"} />
       ) : (
         <div className="flex flex-col gap-3">
-          <LinkButton href={`${localePath(locale, "/login")}?next=${encodeURIComponent(here)}`} size="md" block>
+          <LinkButton href={`${localePath(locale, "/login")}?next=${encodeURIComponent(backHere)}`} size="md" block>
             {t.join.login}
           </LinkButton>
           <LinkButton
-            href={`${localePath(locale, "/signup")}?next=${encodeURIComponent(here)}`}
+            href={`${localePath(locale, "/signup")}?next=${encodeURIComponent(backHere)}`}
             variant="secondary"
             size="md"
             block

@@ -181,7 +181,7 @@ export function RecipeBrowser({
                   <option value="">{t.family.allKitchens}</option>
                   {kitchens.map((k) => (
                     <option key={k.id} value={k.id}>
-                      {kitchenName(k, t.family.personalKitchen)}
+                      {kitchenName(k, t.family)}
                     </option>
                   ))}
                 </Select>

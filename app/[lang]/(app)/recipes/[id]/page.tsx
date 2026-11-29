@@ -94,7 +94,7 @@ async function RecipeView({ params, searchParams }: PageProps<"/[lang]/recipes/[
   const byOther = original.created_by !== null && original.created_by !== userId;
   const authorName = byOther ? (await profileNames([original.created_by])).get(original.created_by!) : undefined;
   const kitchenLine = [
-    kitchen && hasSeveralKitchens(kitchens) ? kitchenName(kitchen, t.family.personalKitchen) : null,
+    kitchen && hasSeveralKitchens(kitchens) ? kitchenName(kitchen, t.family) : null,
     authorName ? fmt(t.family.addedBy, { name: authorName }) : null,
   ].filter(Boolean);
 
@@ -292,7 +292,7 @@ async function RecipeView({ params, searchParams }: PageProps<"/[lang]/recipes/[
 
       {/* ---- Rarely needed: at the end, out of the way (only for who may change it) ---- */}
       {editable && (
-        <div className="flex flex-wrap items-start gap-x-8 gap-y-4 border-t border-line pt-6">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-line pt-6">
           <TrashButton id={recipe.id} />
           <MoveRecipe recipeId={recipe.id} targets={kitchens.filter((k) => k.id !== recipe.group_id)} />
         </div>

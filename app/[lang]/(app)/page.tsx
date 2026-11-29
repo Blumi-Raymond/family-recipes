@@ -31,7 +31,7 @@ async function Recipes({ searchParams }: PageProps<"/[lang]">) {
   ]);
   // Several kitchens: each card says which one (the family's name, or "My kitchen")
   const showKitchen = hasSeveralKitchens(kitchens);
-  const kitchenOf = new Map(kitchens.map((k) => [k.id, kitchenName(k, t.family.personalKitchen)]));
+  const kitchenOf = new Map(kitchens.map((k) => [k.id, kitchenName(k, t.family)]));
   // Recipes in the other language with no translation yet (the AI also
   // replaces what the browser translated)
   const untranslated = (await untranslatedIds(locale, aiTranslate))?.length ?? 0;

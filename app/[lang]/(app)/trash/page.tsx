@@ -21,7 +21,7 @@ async function TrashList() {
   const [recipes, kitchens, userId] = await Promise.all([listTrash(locale), getKitchens(), getUserId()]);
   // Family recipes in the trash are seen by everyone in the family; only who
   // added the recipe or a manager may restore it (the database checks again)
-  const kitchenOf = new Map(kitchens.map((k) => [k.id, kitchenName(k, t.family.personalKitchen)]));
+  const kitchenOf = new Map(kitchens.map((k) => [k.id, kitchenName(k, t.family)]));
   const showKitchen = hasSeveralKitchens(kitchens);
   if (recipes.length === 0) {
     return <EmptyState title={t.trash.emptyTitle} text={t.trash.emptyText} />;
