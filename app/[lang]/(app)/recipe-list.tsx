@@ -75,7 +75,7 @@ export async function RecipeList({
           </div>
           <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-4">
             {recipes.map((r) => (
-              <li key={r.id} className="relative">
+              <li key={r.id} className="relative min-w-0">
                 <Link
                   href={localePath(locale, `/recipes/${r.id}`)}
                   className="group flex flex-col gap-3 rounded-photo outline-none focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:ring-offset-4 focus-visible:ring-offset-paper"
@@ -89,7 +89,7 @@ export async function RecipeList({
                     />
                   </span>
                   <span className="flex flex-col gap-1 px-0.5">
-                    <span lang={r.language} dir={dirOf(r.language)} className="font-serif text-[20px] leading-snug">
+                    <span lang={r.language} dir={dirOf(r.language)} className="line-clamp-2 font-serif text-[20px] leading-snug">
                       {r.title}
                     </span>
                     <span className="flex min-w-0 items-center gap-2 text-[13px] tracking-wide text-ink-faint">

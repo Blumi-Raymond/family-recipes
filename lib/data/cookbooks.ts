@@ -1,3 +1,4 @@
+import { cache } from "react";
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { signImageUrls } from "@/lib/images/server";
@@ -65,7 +66,8 @@ export async function listCookbooks(): Promise<CookbookSummary[]> {
 }
 
 // null = not found (or not hers)
-export async function getCookbook(id: string): Promise<(Cookbook & { coverUrl: string | null }) | null> {
+// cache(): the edit page and its "⋯" menu ask for the same book — once per request
+export const getCookbook = cache(async (id: string): Promise<(Cookbook & { coverUrl: string | null }) | null> => {
   if (!isUuid(id)) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -77,4 +79,4 @@ export async function getCookbook(id: string): Promise<(Cookbook & { coverUrl: s
   if (!data) return null;
   const urls = await signImageUrls([data.cover_image_path], "thumb");
   return { ...data, coverUrl: data.cover_image_path ? (urls.get(data.cover_image_path) ?? null) : null };
-}
+});

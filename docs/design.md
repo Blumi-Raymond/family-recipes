@@ -101,6 +101,15 @@ All in `components/ui.tsx` unless noted. Build screens from these.
   serif name (19px) and a small gray line under it. `/family` rows also show "4 חברות · 23 מתכונים · את מנהלת", a few
   names and an arrow; a row opens `/family/<id>` (plain title like every page, "⋯" in the title row, invite panel, members).
 - Book cards: under the card, "סריקה" / "עריכה" are outline buttons (`<LinkButton variant="secondary">`), not underlined links.
+- Lists with a search (recipes, books) use the same `<SearchBox>` (`components/search-box.tsx`), the same "ניקוי" and
+  the same kitchen `<Select>` (only with 2+ kitchens). Books: `?q=` (name or author) and `?kitchen=`.
+- A book's recipes (`/?book=<id>`, also from the book filter): the title row is the book — its name, the author and its
+  notes as the subtitle, "סריקת מתכון" / "עריכה" — with "‹ כל הספרים" above.
+- Forms are built the same way (recipe, book): `<FormSection>`s with serif titles, then the save row (black "save",
+  outline "ביטול", a thin line above). Rare actions on an existing item (move, delete) are never under the form — they
+  are in the "⋯" menu of the page's title row (recipe page, book edit page, family page).
+- Long text never runs out of its box: `overflow-wrap: break-word` on `body`; card titles `line-clamp-2`, one-line
+  details `truncate` (with `min-w-0` on their flex/grid parent).
 - Choosing a book (`<BookSelect>`, `components/book-select.tsx`) lists every book, grouped by kitchen when there are
   several; choosing a book of another kitchen moves the form there (until photos are uploaded).
 - Loading = soft `bg-brand-tint` shapes with `animate-pulse` (`components/skeletons.tsx`), in the **same shape** as

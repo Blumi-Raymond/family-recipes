@@ -3,6 +3,7 @@
 // the server then sends the matching recipes (the list below dims meanwhile).
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { SearchBox } from "@/components/search-box";
 import { Chip, Select } from "@/components/ui";
 import type { Tag } from "@/lib/data/common";
 import { useI18n } from "@/lib/i18n/client";
@@ -81,45 +82,14 @@ export function RecipeBrowser({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4">
-        {/* Search */}
-        <div className="relative">
-          <label htmlFor="search" className="sr-only">
-            {t.list.search}
-          </label>
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink-faint"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" />
-          </svg>
-          <input
-            id="search"
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                go({ ...filters, q: q.trim() });
-              }
-            }}
-            placeholder={t.list.searchPlaceholder}
-            // Empty: the page's direction (dir="auto" on an empty field = left to right)
-            dir={q ? "auto" : undefined}
-            className={
-              "h-12 w-full rounded-full border border-line bg-surface/80 ps-11 pe-5 text-[15px] text-ink " +
-              "placeholder:text-ink-faint outline-none transition-colors focus:border-brand focus:ring-1 focus:ring-brand"
-            }
-          />
-        </div>
+        <SearchBox
+          id="search"
+          label={t.list.search}
+          placeholder={t.list.searchPlaceholder}
+          value={q}
+          onChange={setQ}
+          onEnter={() => go({ ...filters, q: q.trim() })}
+        />
 
         {/* Meat / dairy / pareve + book */}
         <div className="flex flex-wrap items-end justify-between gap-4">

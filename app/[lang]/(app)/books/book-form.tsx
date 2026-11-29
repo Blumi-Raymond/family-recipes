@@ -1,12 +1,11 @@
 "use client";
 // Add / edit a cookbook.
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent, type ReactNode } from "react";
-import { ConfirmButton } from "@/components/confirm-button";
+import { useState, useTransition, type FormEvent } from "react";
 import { KitchenSelect } from "@/components/kitchen-select";
 import { PhotoPicker, type PickedPhoto } from "@/components/photo-picker";
-import { Button, Field, LinkButton, TextArea } from "@/components/ui";
-import { deleteCookbook, saveCookbook } from "@/lib/actions/books";
+import { Button, Field, FormSection, LinkButton, TextArea } from "@/components/ui";
+import { saveCookbook } from "@/lib/actions/books";
 import { useLeaveAfterSave } from "@/lib/forms/use-leave-after-save";
 import { cookbookSchema, type CookbookInput } from "@/lib/books/schema";
 import { useI18n } from "@/lib/i18n/client";
@@ -30,12 +29,10 @@ export function BookForm({
   initial,
   groupId: initialGroupId,
   kitchens = [],
-  moreActions,
 }: {
   initial: BookFormInitial | null;
   groupId: string;
   kitchens?: Kitchen[];
-  moreActions?: ReactNode; // rarely needed, beside "delete" (e.g. move to another kitchen)
 }) {
   const { locale, t } = useI18n();
   const router = useRouter();
@@ -109,55 +106,61 @@ export function BookForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-[18px]">
-      {!initial && (
-        <KitchenSelect
-          kitchens={kitchens}
-          value={groupId}
-          onChange={setGroupId}
-          locked={cover.length > 0 || uploading}
-          lockedHint={t.family.kitchenLockedCover}
+    // Sections with serif titles and a save row, like the recipe form. Moving
+    // and deleting a book live in the "⋯" menu of the edit page's title row.
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-7">
+      <FormSection title={t.books.sectionDetails}>
+        {!initial && (
+          <KitchenSelect
+            kitchens={kitchens}
+            value={groupId}
+            onChange={setGroupId}
+            locked={cover.length > 0 || uploading}
+            lockedHint={t.family.kitchenLockedCover}
+          />
+        )}
+        <Field
+          id="title"
+          label={t.books.fieldTitle}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          error={fieldError("title")}
+          dir="auto"
+          maxLength={200}
+          required
         />
-      )}
-      <Field
-        id="title"
-        label={t.books.fieldTitle}
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        error={fieldError("title")}
-        dir="auto"
-        maxLength={200}
-        required
-      />
-      <Field
-        id="author"
-        label={t.books.fieldAuthor}
-        value={author}
-        onChange={(e) => setAuthor(e.target.value)}
-        error={fieldError("author")}
-        dir="auto"
-        maxLength={200}
-      />
-      <TextArea
-        id="notes"
-        label={t.books.fieldNotes}
-        value={notes}
-        onChange={(e) => setNotes(e.target.value)}
-        error={fieldError("notes")}
-        dir="auto"
-      />
-      <PhotoPicker
-        label={t.books.fieldCover}
-        groupId={groupId}
-        folder="covers"
-        photos={cover}
-        setPhotos={setCover}
-        max={1}
-        onBusyChange={setUploading}
-      />
+        <Field
+          id="author"
+          label={t.books.fieldAuthor}
+          value={author}
+          onChange={(e) => setAuthor(e.target.value)}
+          error={fieldError("author")}
+          dir="auto"
+          maxLength={200}
+        />
+        <TextArea
+          id="notes"
+          label={t.books.fieldNotes}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          error={fieldError("notes")}
+          dir="auto"
+        />
+      </FormSection>
+      <FormSection title={t.books.fieldCover}>
+        <PhotoPicker
+          label={t.books.coverHint}
+          groupId={groupId}
+          folder="covers"
+          photos={cover}
+          setPhotos={setCover}
+          max={1}
+          onBusyChange={setUploading}
+        />
+      </FormSection>
 
       {/* Save row: like the recipe form (thin line above, the message in the same row) */}
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-7">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-7">
         <div className="flex shrink-0 gap-2">
           <Button type="submit" block={false} disabled={pending || leaving || uploading}>
             {pending || leaving ? t.common.saving : uploading ? t.images.uploadingShort : t.books.save}
@@ -173,24 +176,6 @@ export function BookForm({
         )}
       </div>
 
-      {initial && (
-        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-line pt-6">
-          {moreActions}
-          <ConfirmButton
-            label={t.books.delete}
-            question={t.books.deleteConfirm}
-            note={t.books.deleteNote}
-            onConfirm={async () => {
-              const result = await deleteCookbook(initial.id);
-              if (result.ok) {
-                router.push(booksPath);
-                return null;
-              }
-              return result.error === "inUse" ? t.books.deleteBlocked : t.formErrors.generic;
-            }}
-          />
-        </div>
-      )}
     </form>
   );
 }

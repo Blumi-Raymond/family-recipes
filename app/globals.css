@@ -67,6 +67,9 @@ body {
   background-image: url("/textures/paper.png");
   background-size: 512px;
   color: var(--color-ink);
+  /* A very long word or address (no spaces) breaks inside its box instead of
+     running into the next card (Blumi, 29.11) — everywhere on the site */
+  overflow-wrap: break-word;
 }
 
 /* Native checkboxes and radios in the site's ink color (instead of the browser's blue) */

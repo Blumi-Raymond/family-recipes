@@ -1,11 +1,10 @@
 "use client";
 // "Move to another kitchen" / "Copy to another kitchen" (a recipe, or a whole
-// book): a quiet word that opens a window — where to, what happens, the
+// book): a window, opened from a "⋯" menu — where to, what happens, the
 // action / Cancel. With `done`, the window stays open afterwards and says
 // what happened (with a link, e.g. to the copy).
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { TEXT_ACTION } from "@/components/confirm-button";
 import { Dialog } from "@/components/dialog";
 import { Alert, Button, LinkButton, Select } from "@/components/ui";
 import type { FamilyErrorKey, FamilyResult } from "@/lib/family/errors";
@@ -23,20 +22,6 @@ type MoveProps = {
   done?: (result: unknown, target: Kitchen) => Done; // keep the window open with this
   texts?: { to: string; action: string; working: string }; // default: the "move" words
 };
-
-// The quiet word + its window (e.g. below the book form)
-export function MoveControl(props: MoveProps) {
-  const [open, setOpen] = useState(false);
-  if (props.targets.length === 0) return null;
-  return (
-    <>
-      <button type="button" className={TEXT_ACTION} onClick={() => setOpen(true)}>
-        {props.label}
-      </button>
-      <MoveDialog {...props} open={open} onClose={() => setOpen(false)} />
-    </>
-  );
-}
 
 // The window alone — opened from somewhere else (e.g. the "⋯" menu)
 export function MoveDialog({
